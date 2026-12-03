@@ -1,0 +1,10 @@
+{
+  "description": "Apresente a plataforma iônica da FTD Educação a gestores escolares, professores, famílias e estudantes, destacando recursos educacionais digitais e permitindo agendar uma demonstração.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

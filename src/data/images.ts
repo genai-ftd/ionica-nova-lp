@@ -1,0 +1,25 @@
+export const IMG = {
+  "sala": "/images/sala.webp",
+  "av1": "/images/av1.jpg",
+  "av2": "/images/av2.jpg",
+  "av3": "/images/av3.jpg",
+  "astronauta": "/images/astronauta.webp",
+  "cena_estudante": "/images/cena_estudante.webp",
+  "cena_gestor": "/images/cena_gestor.webp",
+  "foguete": "/images/foguete.webp",
+  "gestora_lupa": "/images/gestora_lupa.webp",
+  "livro_atlas": "/images/livro_atlas.webp",
+  "livro_composicoes": "/images/livro_composicoes.webp",
+  "livro_minidicionario": "/images/livro_minidicionario.webp",
+  "livro_olho_vivo": "/images/livro_olho_vivo.webp",
+  "pf_e_bg": "/images/pf_e_bg.webp",
+  "pf_e_cut": "/images/pf_e_cut.webp",
+  "pf_f_bg": "/images/pf_f_bg.webp",
+  "pf_f_cut": "/images/pf_f_cut.webp",
+  "pf_g_bg": "/images/pf_g_bg.webp",
+  "pf_g_cut": "/images/pf_g_cut.webp",
+  "pf_p_bg": "/images/pf_p_bg.webp",
+  "pf_p_cut": "/images/pf_p_cut.webp",
+  "app_atividades": "/images/app_atividades.webp"
+} as const;
+export type ImageKey = keyof typeof IMG;
