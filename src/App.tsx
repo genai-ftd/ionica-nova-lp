@@ -264,19 +264,19 @@ const PARTNERS = [
   {
     key: "geppetto",
     name: "Geppetto",
-    src: "/assets/partners/geppetto.png",
+    src: `${import.meta.env.BASE_URL}assets/partners/geppetto.png`,
     desc: "Recursos digitais lúdicos para a Educação Infantil e os anos iniciais, integrados à iônica.",
   },
   {
     key: "pontue",
     name: "Pontue",
-    src: "/assets/partners/pontue.png",
+    src: `${import.meta.env.BASE_URL}assets/partners/pontue.png`,
     desc: "Plataforma de redação: o estudante escreve, envia e recebe correção detalhada para acompanhar a evolução.",
   },
   {
     key: "consultoria",
     name: "Consultoria On-line",
-    src: "/assets/partners/consultoria-online.svg",
+    src: `${import.meta.env.BASE_URL}assets/partners/consultoria-online.svg`,
     desc: "Cursos on-line da FTD para a formação de professores e da equipe gestora, com certificado.",
   },
 ] as const;
@@ -1081,7 +1081,7 @@ export default function App() {
                 ))}
               </svg>
               <div className="hub-core" aria-hidden="true">
-                <img src="/assets/68622.svg" alt="" width={26} height={24} />
+                <img src={`${import.meta.env.BASE_URL}assets/68622.svg`} alt="" width={26} height={24} />
               </div>
               <ul className="hub-nodes" aria-label="Parceiros conectados à iônica">
                 {PARTNERS.map((partner, idx) => (

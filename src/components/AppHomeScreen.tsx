@@ -4,7 +4,7 @@
  */
 export type AppTheme = "light" | "dark";
 
-const BASE = "/assets/app-home";
+const BASE = `${import.meta.env.BASE_URL}assets/app-home`;
 
 const ASSETS: Record<AppTheme, Record<string, string>> = {
   light: {
