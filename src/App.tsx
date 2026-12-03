@@ -276,10 +276,20 @@ const PARTNERS = [
   {
     key: "consultoria",
     name: "Consultoria On-line",
-    src: "/assets/partners/consultoria-online.png",
+    src: "/assets/partners/consultoria-online.svg",
     desc: "Cursos on-line da FTD para a formação de professores e da equipe gestora, com certificado.",
   },
 ] as const;
+
+/* pontos dos parceiros no anel (viewBox 0–100): topo, direita e esquerda */
+const HUB_POINTS = [
+  [50, 12],
+  [82.9, 69],
+  [17.1, 69],
+] as const;
+
+/* as ligações saem do anel interno (raio 24), sem encostar no símbolo */
+const hubStart = (v: number) => 50 + ((v - 50) * 24) / 38;
 
 const FAQ_ITEMS = [
   [
@@ -1043,34 +1053,53 @@ export default function App() {
               <Heading level={2}>Integrações e parceiros</Heading>
               <p className="lede">A iônica se conecta a ferramentas que a escola já usa.</p>
             </div>
-            <ul
-              className="orbit"
-              aria-label="Parceiros conectados à iônica"
-            >
-              <li className="orbit-core" aria-hidden="true">
+            <div className="hub">
+              {/* anéis e ligações do símbolo da iônica até cada parceiro */}
+              <svg className="hub-art" viewBox="0 0 100 100" aria-hidden="true">
+                <defs>
+                  <radialGradient id="hub-glow">
+                    <stop offset="45%" className="hub-glow-a" />
+                    <stop offset="80%" className="hub-glow-b" />
+                    <stop offset="100%" className="hub-glow-a" />
+                  </radialGradient>
+                </defs>
+                <circle className="hub-disc" cx="50" cy="50" r="47" />
+                <circle className="hub-ring" cx="50" cy="50" r="38" />
+                <circle className="hub-ring inner" cx="50" cy="50" r="24" />
+                {HUB_POINTS.map(([x, y], idx) => (
+                  <g key={idx} className={`hub-link l${idx + 1}`}>
+                    <line x1={hubStart(x)} y1={hubStart(y)} x2={x} y2={y} pathLength={100} />
+                    <line
+                      className="hub-pulse"
+                      x1={hubStart(x)}
+                      y1={hubStart(y)}
+                      x2={x}
+                      y2={y}
+                      pathLength={100}
+                    />
+                  </g>
+                ))}
+              </svg>
+              <div className="hub-core" aria-hidden="true">
                 <img src="/assets/68622.svg" alt="" width={26} height={24} />
-              </li>
-              {PARTNERS.map((partner, idx) => (
-                <li key={partner.name} className={`orbit-item o${idx + 1}`}>
-                  <span className="orbit-sat">
+              </div>
+              <ul className="hub-nodes" aria-label="Parceiros conectados à iônica">
+                {PARTNERS.map((partner, idx) => (
+                  <li key={partner.name} className={`hub-node n${idx + 1}`}>
                     <InteractiveTrigger
-                      className="orbit-logo"
+                      className="hub-card"
                       ariaLabel={`${partner.name}. ${partner.desc}`}
                     >
-                      <img
-                        className={`orbit-img ${partner.key}`}
-                        src={partner.src}
-                        alt=""
-                      />
+                      <img className={`hub-logo ${partner.key}`} src={partner.src} alt="" />
                     </InteractiveTrigger>
-                    <span className="orbit-tip" aria-hidden="true">
+                    <span className="hub-tip" aria-hidden="true">
                       <b>{partner.name}</b>
                       {partner.desc}
                     </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 
