@@ -2615,7 +2615,7 @@ main > section.sec.final-band {
   align-items: center;
 }
 
-@media (min-width: 700px) {
+@media (min-width: 900px) {
   .integrations-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: var(--sp-32);
@@ -2650,154 +2650,223 @@ main > section.sec.final-band {
   color: var(--n500);
 }
 
-/* Parceiros orbitando o símbolo da iônica */
-.orbit {
-  --orbit-dur: 36s;
+/* Parceiros conectados ao símbolo da iônica: hub com anéis, ligações e pulsos */
+.hub {
   position: relative;
-  width: min(100%, 460px);
+  width: min(100%, 480px);
   aspect-ratio: 1;
   justify-self: center;
   margin: var(--sp-24) auto;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.hub-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.hub-disc {
+  fill: url(#hub-glow);
+}
+
+.hub-glow-a {
+  stop-color: var(--s100);
+  stop-opacity: 0;
+}
+
+.hub-glow-b {
+  stop-color: var(--s100);
+  stop-opacity: 0.6;
+}
+
+.hub-ring {
+  fill: none;
+  stroke: var(--s200);
+  stroke-width: 0.3;
+  stroke-dasharray: 1 1.6;
+}
+
+.hub-ring.inner {
+  stroke-dasharray: none;
+  opacity: 0.8;
+}
+
+.hub-link line {
+  stroke: var(--s200);
+  stroke-width: 0.4;
+  stroke-linecap: round;
+  transition: stroke 0.2s var(--ease);
+}
+
+/* pulso que sai do símbolo e chega ao parceiro */
+.hub-link .hub-pulse {
+  stroke: var(--s500);
+  stroke-width: 0.9;
+  stroke-dasharray: 6 94;
+  stroke-dashoffset: 100;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hub-link .hub-pulse {
+    opacity: 1;
+    animation: hub-pulse 3.2s var(--ease) infinite;
+  }
+  .hub-link.l2 .hub-pulse {
+    animation-delay: 1.05s;
+  }
+  .hub-link.l3 .hub-pulse {
+    animation-delay: 2.1s;
+  }
+  .hub-core::after {
+    animation: hub-sonar 3.2s var(--ease) infinite;
+  }
+}
+
+@keyframes hub-pulse {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 6;
+    opacity: 0;
+  }
+}
+
+/* símbolo da iônica sozinho no centro, sobre fundo claro para manter o contraste do degradê */
+.hub-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+}
+
+.hub-core img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 6px 10px rgba(78, 0, 142, 0.1));
+}
+
+.hub-core::after {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  border: 1px solid var(--s300);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes hub-sonar {
+  0% {
+    scale: 1;
+    opacity: 0.7;
+  }
+  100% {
+    scale: 1.55;
+    opacity: 0;
+  }
+}
+
+.hub-nodes {
+  position: absolute;
+  inset: 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* trilha da órbita e duas elipses inclinadas, como as ligações de um átomo */
-.orbit::before,
-.orbit::after {
-  content: "";
+.hub-node {
   position: absolute;
-  inset: 14% 2%;
-  border-radius: 50%;
-  border: var(--bw-1) solid var(--s200);
-  pointer-events: none;
-}
-
-.orbit::before {
-  rotate: 60deg;
-}
-
-.orbit::after {
-  rotate: -60deg;
-}
-
-.orbit-core {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 34%;
-  aspect-ratio: 1;
   translate: -50% -50%;
-  border-radius: 50%;
-  background: var(--n50);
-  display: grid;
-  place-items: center;
-  box-shadow:
-    0 0 0 var(--sp-12) var(--s100),
-    0 0 0 calc(var(--sp-12) + var(--bw-1)) var(--s200),
-    0 24px 48px -16px rgba(78, 0, 142, 0.35);
-  z-index: 1;
-}
-
-.orbit-core img {
-  width: 52%;
-  height: auto;
-}
-
-.orbit-item {
-  position: absolute;
-  inset: 9%;
-  border-radius: 50%;
-  border: var(--bw-1) dashed var(--s300);
-  pointer-events: none;
-  rotate: var(--start);
-  animation: orbit-spin var(--orbit-dur) linear infinite;
-}
-
-/* só a primeira trilha fica visível; as outras compartilham o mesmo caminho */
-.orbit-item.o2,
-.orbit-item.o3 {
-  border-color: transparent;
-}
-
-.orbit-item.o1 {
-  --start: 0deg;
-}
-.orbit-item.o2 {
-  --start: 120deg;
-}
-.orbit-item.o3 {
-  --start: 240deg;
-}
-
-.orbit-sat {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: max-content;
-  translate: -50% -50%;
-  rotate: calc(-1 * var(--start));
-  animation: orbit-counter var(--orbit-dur) linear infinite;
-  pointer-events: auto;
   z-index: 2;
 }
 
-.orbit-sat:hover,
-.orbit-sat:focus-within {
-  z-index: 4;
+.hub-node.n1 {
+  left: 50%;
+  top: 12%;
+}
+.hub-node.n2 {
+  left: 82.9%;
+  top: 69%;
+}
+.hub-node.n3 {
+  left: 17.1%;
+  top: 69%;
 }
 
-@keyframes orbit-spin {
-  to {
-    rotate: calc(var(--start) + 360deg);
-  }
-}
-
-@keyframes orbit-counter {
-  to {
-    rotate: calc(-1 * var(--start) - 360deg);
-  }
-}
-
-/* ao passar o mouse ou focar um parceiro, toda a órbita para */
-.orbit:has(.orbit-sat:hover) .orbit-item,
-.orbit:has(.orbit-sat:hover) .orbit-sat,
-.orbit:has(.orbit-sat:focus-within) .orbit-item,
-.orbit:has(.orbit-sat:focus-within) .orbit-sat {
-  animation-play-state: paused;
-}
-
-.orbit-logo {
+/* cartões do mesmo tamanho para os três logos */
+.hub-card {
   display: grid;
   place-items: center;
-  height: var(--sp-64);
+  width: 160px;
+  height: 68px;
   padding: 0 var(--sp-20);
   border: var(--bw-1) solid var(--n200);
-  border-radius: var(--rd-pill);
+  border-radius: var(--rd-16);
   background: var(--n50);
-  box-shadow: 0 1px 2px rgba(50, 0, 91, 0.08), 0 12px 28px -8px rgba(50, 0, 91, 0.22);
-  transition: scale 0.2s var(--out), box-shadow 0.2s var(--out), border-color 0.2s var(--out);
+  box-shadow:
+    0 1px 2px rgba(50, 0, 91, 0.08),
+    0 14px 30px -10px rgba(50, 0, 91, 0.24);
+  cursor: default;
+  transition:
+    translate 0.25s var(--ease),
+    box-shadow 0.25s var(--ease),
+    border-color 0.2s var(--ease);
 }
 
-.orbit-sat:hover .orbit-logo,
-.orbit-logo:focus-visible {
-  scale: 1.08;
+.hub-card:active {
+  scale: 0.96;
+}
+
+.hub-card:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.hub-node:hover .hub-card,
+.hub-card:focus-visible {
+  translate: 0 -2px;
   border-color: var(--s300);
-  box-shadow: 0 0 0 4px var(--s100), 0 20px 40px -10px rgba(50, 0, 91, 0.32);
+  box-shadow:
+    0 0 0 4px var(--s100),
+    0 22px 40px -12px rgba(50, 0, 91, 0.32);
 }
 
-.orbit-img {
-  height: var(--sp-28);
+.hub-logo {
+  max-height: 30px;
+  max-width: 100%;
   width: auto;
-  max-width: none;
+  height: auto;
 }
 
-.orbit-img.consultoria {
-  height: var(--sp-24);
-  border-radius: var(--rd-4);
+.hub-logo.consultoria {
+  max-height: 22px;
 }
 
-.orbit-tip {
+/* ao apontar um parceiro, a ligação dele acende */
+.hub:has(.n1:hover, .n1 :focus-visible) .l1 line:first-child,
+.hub:has(.n2:hover, .n2 :focus-visible) .l2 line:first-child,
+.hub:has(.n3:hover, .n3 :focus-visible) .l3 line:first-child {
+  stroke: var(--s400);
+}
+
+.hub-tip {
   position: absolute;
   left: 50%;
   top: calc(100% + var(--sp-12));
@@ -2813,10 +2882,14 @@ main > section.sec.final-band {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.18s var(--out), translate 0.18s var(--out), visibility 0.18s;
+  z-index: 3;
+  transition:
+    opacity 0.18s var(--ease),
+    translate 0.18s var(--ease),
+    visibility 0.18s;
 }
 
-.orbit-tip::before {
+.hub-tip::before {
   content: "";
   position: absolute;
   left: 50%;
@@ -2829,43 +2902,38 @@ main > section.sec.final-band {
   background: var(--n1050);
 }
 
-.orbit-tip b {
+.hub-tip b {
   display: block;
   margin-bottom: var(--sp-4);
   font: 600 var(--fs-14) / 1.36 var(--head);
 }
 
-.orbit-sat:hover .orbit-tip,
-.orbit-sat:focus-within .orbit-tip {
+.hub-node:hover .hub-tip,
+.hub-node:focus-within .hub-tip {
   opacity: 1;
   visibility: visible;
   translate: -50% 0;
 }
 
 @media (max-width: 699px) {
-  .orbit {
+  .hub {
     width: min(100%, 340px);
   }
-  .orbit-logo {
-    height: var(--sp-48);
+  .hub-card {
+    width: 116px;
+    height: 52px;
     padding: 0 var(--sp-12);
+    border-radius: var(--rd-12);
   }
-  .orbit-img {
-    height: var(--sp-20);
+  .hub-logo {
+    max-height: 22px;
   }
-  .orbit-img.consultoria {
-    height: var(--sp-16);
+  .hub-logo.consultoria {
+    max-height: 16px;
   }
-  .orbit-tip {
+  .hub-tip {
     width: 200px;
     font-size: var(--fs-12);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .orbit-item,
-  .orbit-sat {
-    animation: none;
   }
 }
 
