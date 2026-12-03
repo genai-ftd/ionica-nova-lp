@@ -2915,6 +2915,68 @@ main > section.sec.final-band {
   translate: -50% 0;
 }
 
+/* órbita: as ligações giram e os cartões andam pelo anel sem girar (logos sempre nítidos e em pé) */
+@property --hub-a {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.hub-spin {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  --hub-turn: 60s;
+}
+
+.hub-node.n1 {
+  --start: -90deg;
+}
+.hub-node.n2 {
+  --start: 30deg;
+}
+.hub-node.n3 {
+  --start: 150deg;
+}
+
+.hub-node.n1,
+.hub-node.n2,
+.hub-node.n3 {
+  left: calc(50% + 38% * cos(var(--start) + var(--hub-a)));
+  top: calc(50% + 38% * sin(var(--start) + var(--hub-a)));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hub-spin > svg {
+    animation: hub-turn var(--hub-turn) linear infinite;
+  }
+  .hub-nodes {
+    animation: hub-angle var(--hub-turn) linear infinite;
+  }
+  /* ao apontar ou focar um parceiro, toda a órbita para e a descrição aparece */
+  .hub:has(.hub-node:hover, .hub-node:focus-within) .hub-spin > svg,
+  .hub:has(.hub-node:hover, .hub-node:focus-within) .hub-nodes {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes hub-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes hub-angle {
+  to {
+    --hub-a: 360deg;
+  }
+}
+
+.hub-node:hover,
+.hub-node:focus-within {
+  z-index: 4;
+}
+
 @media (max-width: 699px) {
   .hub {
     width: min(100%, 340px);

@@ -1054,7 +1054,7 @@ export default function App() {
               <p className="lede">A iônica se conecta a ferramentas que a escola já usa.</p>
             </div>
             <div className="hub">
-              {/* anéis e ligações do símbolo da iônica até cada parceiro */}
+              {/* anéis fixos em volta do símbolo da iônica */}
               <svg className="hub-art" viewBox="0 0 100 100" aria-hidden="true">
                 <defs>
                   <radialGradient id="hub-glow">
@@ -1066,39 +1066,44 @@ export default function App() {
                 <circle className="hub-disc" cx="50" cy="50" r="47" />
                 <circle className="hub-ring" cx="50" cy="50" r="38" />
                 <circle className="hub-ring inner" cx="50" cy="50" r="24" />
-                {HUB_POINTS.map(([x, y], idx) => (
-                  <g key={idx} className={`hub-link l${idx + 1}`}>
-                    <line x1={hubStart(x)} y1={hubStart(y)} x2={x} y2={y} pathLength={100} />
-                    <line
-                      className="hub-pulse"
-                      x1={hubStart(x)}
-                      y1={hubStart(y)}
-                      x2={x}
-                      y2={y}
-                      pathLength={100}
-                    />
-                  </g>
-                ))}
               </svg>
               <div className="hub-core" aria-hidden="true">
                 <img src={`${import.meta.env.BASE_URL}assets/68622.svg`} alt="" width={26} height={24} />
               </div>
-              <ul className="hub-nodes" aria-label="Parceiros conectados à iônica">
-                {PARTNERS.map((partner, idx) => (
-                  <li key={partner.name} className={`hub-node n${idx + 1}`}>
-                    <InteractiveTrigger
-                      className="hub-card"
-                      ariaLabel={`${partner.name}. ${partner.desc}`}
-                    >
-                      <img className={`hub-logo ${partner.key}`} src={partner.src} alt="" />
-                    </InteractiveTrigger>
-                    <span className="hub-tip" aria-hidden="true">
-                      <b>{partner.name}</b>
-                      {partner.desc}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              {/* parceiros e ligações giram devagar em volta do símbolo; param no hover ou no foco */}
+              <div className="hub-spin">
+                <svg className="hub-art" viewBox="0 0 100 100" aria-hidden="true">
+                  {HUB_POINTS.map(([x, y], idx) => (
+                    <g key={idx} className={`hub-link l${idx + 1}`}>
+                      <line x1={hubStart(x)} y1={hubStart(y)} x2={x} y2={y} pathLength={100} />
+                      <line
+                        className="hub-pulse"
+                        x1={hubStart(x)}
+                        y1={hubStart(y)}
+                        x2={x}
+                        y2={y}
+                        pathLength={100}
+                      />
+                    </g>
+                  ))}
+                </svg>
+                <ul className="hub-nodes" aria-label="Parceiros conectados à iônica">
+                  {PARTNERS.map((partner, idx) => (
+                    <li key={partner.name} className={`hub-node n${idx + 1}`}>
+                      <InteractiveTrigger
+                        className="hub-card"
+                        ariaLabel={`${partner.name}. ${partner.desc}`}
+                      >
+                        <img className={`hub-logo ${partner.key}`} src={partner.src} alt="" />
+                      </InteractiveTrigger>
+                      <span className="hub-tip" aria-hidden="true">
+                        <b>{partner.name}</b>
+                        {partner.desc}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
         </section>
