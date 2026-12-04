@@ -582,11 +582,38 @@
   z-index: 50;
   background: var(--n50);
   box-shadow: 0 1px 0 var(--n200);
-  transition: box-shadow 0.2s;
+  transition-property: background-color, box-shadow;
+  transition-duration: 0.24s;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
+/* Vidro fosco ao rolar: branco translúcido + blur com saturação,
+   filete claro em cima (reflexo) e linha/sombra suaves embaixo */
 .hdr.stuck {
-  box-shadow: var(--sh1);
+  box-shadow:
+    0 1px 0 rgba(78, 0, 142, 0.08),
+    0 8px 24px -12px rgba(36, 0, 66, 0.18);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hdr.stuck {
+    background: color-mix(in oklab, var(--n50) 72%, transparent);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.7),
+      0 1px 0 rgba(78, 0, 142, 0.08),
+      0 8px 24px -12px rgba(36, 0, 66, 0.18);
+  }
+}
+
+/* Quem pede menos transparência recebe o fundo sólido */
+@media (prefers-reduced-transparency: reduce) {
+  .hdr.stuck {
+    background: var(--n50);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 .hdr .wrap {
