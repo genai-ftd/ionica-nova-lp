@@ -30,89 +30,37 @@ function readSession(): string | null {
 /* ---------------------------------------------------------------- Login */
 
 function Login({ onLogin }: { onLogin: (email: string) => void }) {
-  const [email, setEmail] = useState("");
-  const [pass, setPass] = useState("");
-  const [errors, setErrors] = useState<{ email?: string; pass?: string }>({});
+  // Login simulado: o formulário já vem preenchido, é só clicar em Entrar
+  const email = "marketing@ftd.com.br";
   const [busy, setBusy] = useState(false);
-  const emailRef = useRef<HTMLInputElement>(null);
-  const passRef = useRef<HTMLInputElement>(null);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const next: typeof errors = {};
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) next.email = "Digite um e-mail válido, como nome@escola.com.br.";
-    if (!pass) next.pass = "Digite sua senha.";
-    setErrors(next);
-    if (next.email) return emailRef.current?.focus();
-    if (next.pass) return passRef.current?.focus();
     setBusy(true);
-    // Simulação: nenhuma credencial é enviada nem guardada
-    window.setTimeout(() => onLogin(email.trim()), 700);
+    window.setTimeout(() => onLogin(email), 500);
   };
 
   return (
     <main className="bo-login">
-      <form className="bo-login-card" onSubmit={submit} noValidate>
+      <form className="bo-login-card" onSubmit={submit}>
         <IonicaLogo className="bo-login-logo" />
         <h1>Back-office da nova LP</h1>
         <p className="bo-muted">Entre para editar o aviso do topo e os logos das escolas do site.</p>
 
-        <div className={`field${errors.email ? " bad" : ""}`}>
+        <div className="field">
           <label htmlFor="bo-email">E-mail</label>
-          <input
-            ref={emailRef}
-            id="bo-email"
-            className="field-control"
-            type="email"
-            inputMode="email"
-            autoComplete="username"
-            placeholder="nome@ftd.com.br"
-            value={email}
-            aria-invalid={errors.email ? "true" : "false"}
-            aria-describedby="bo-email-m"
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          <span className="msg" id="bo-email-m" aria-live="polite">
-            {errors.email || ""}
-          </span>
+          <input id="bo-email" className="field-control" type="email" value={email} readOnly />
         </div>
 
-        <div className={`field${errors.pass ? " bad" : ""}`}>
+        <div className="field">
           <label htmlFor="bo-pass">Senha</label>
-          <input
-            ref={passRef}
-            id="bo-pass"
-            className="field-control"
-            type="password"
-            autoComplete="current-password"
-            value={pass}
-            aria-invalid={errors.pass ? "true" : "false"}
-            aria-describedby="bo-pass-m"
-            onChange={(e) => setPass(e.target.value)}
-          />
-          <span className="msg" id="bo-pass-m" aria-live="polite">
-            {errors.pass || ""}
-          </span>
+          <input id="bo-pass" className="field-control" type="password" value="prototipo" readOnly />
         </div>
 
         <Button type="submit" busy={busy} disabled={busy} className="bo-full">
           {busy ? "Entrando…" : "Entrar"}
         </Button>
-        <Button
-          variant="secondary"
-          className="bo-full"
-          disabled={busy}
-          onClick={() => {
-            setBusy(true);
-            window.setTimeout(() => onLogin("marketing@ftd.com.br"), 700);
-          }}
-        >
-          Entrar com a conta FTD
-        </Button>
 
-        <p className="bo-proto">
-          <Icon name="circle-info" /> Protótipo: qualquer e-mail e senha entram. Nada é enviado ou guardado.
-        </p>
       </form>
     </main>
   );
@@ -677,7 +625,7 @@ export default function Backoffice() {
   };
 
   const restore = () => {
-    if (!window.confirm("Voltar o aviso e os logos ao conteúdo padrão do protótipo?")) return;
+    if (!window.confirm("Voltar o aviso e os logos ao conteúdo padrão?")) return;
     resetCms();
     const fresh = loadCms();
     setSaved(fresh);

@@ -47,7 +47,12 @@
 .bo-login-logo {
   height: 32px;
   width: auto;
-  justify-self: start;
+  justify-self: center;
+}
+
+.bo-login-card h1,
+.bo-login-card > .bo-muted {
+  text-align: center;
 }
 
 .bo-login-card h1 {
