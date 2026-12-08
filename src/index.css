@@ -573,7 +573,58 @@
 }
 
 .notice .nt-close:hover {
-  background: rgba(255, 252, 255, 0.12);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.notice .nt-ic {
+  flex: none;
+  font-size: 18px;
+}
+
+/* Botão do aviso: contorno na cor do texto, funciona em fundo claro ou escuro */
+.notice .nt-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--sp-16);
+  border: 1.5px solid currentColor;
+  border-radius: var(--rd-8);
+  background: none;
+  color: inherit;
+  font: 600 var(--fs-14) / 1 var(--head);
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+
+.notice .nt-btn:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.notice a.nt-more {
+  color: inherit;
+}
+
+/* No celular o botão do aviso desce para a linha de baixo */
+@media (max-width: 600px) {
+  .notice .wrap {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .notice p {
+    flex: 1 1 0;
+  }
+  /* quebra de linha antes do botão: ícone, texto e × ficam em cima */
+  .notice .wrap::after {
+    content: "";
+    order: 2;
+    flex-basis: 100%;
+  }
+  .notice .nt-btn {
+    order: 3;
+    margin-bottom: var(--sp-8);
+  }
 }
 
 .hdr {
@@ -1119,6 +1170,20 @@ main > section.sec.final-band {
 .mq-i .ic {
   font-size: 22px;
   color: var(--s500);
+}
+
+/* Logos cadastrados no back-office: P&B na faixa, coloridos no hover */
+.mq-logo {
+  padding: 0 var(--sp-24);
+  background: var(--n50);
+}
+
+.mq-logo img {
+  display: block;
+  width: auto;
+  max-width: 180px;
+  height: 44px;
+  object-fit: contain;
 }
 
 .mq-i:hover {

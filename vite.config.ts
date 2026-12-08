@@ -22,6 +22,13 @@ export default defineConfig(({ mode }) => {
     build: {
       sourcemap: emitSourcemaps ? 'inline' : false,
       minify: !emitSourcemaps,
+      // Duas páginas: a LP e o back-office do protótipo (/backoffice/)
+      rollupOptions: {
+        input: {
+          main: path.resolve(__dirname, 'index.html'),
+          backoffice: path.resolve(__dirname, 'backoffice/index.html'),
+        },
+      },
     },
     plugins: [
 react(),

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { IMG } from "@/data/images";
+import { noticeInk, noticeIsLive, useCms } from "@/cms";
 import {
   Button,
   FaqAccordionItem,
@@ -52,18 +53,6 @@ const STATS_ITEMS = [
   ["+52 mil", "aulas virtuais assistidas"],
 ] as const;
 
-const MARQUEE_ICONS = [
-  "school",
-  "book",
-  "building",
-  "student",
-  "teacher",
-  "star",
-  "heart",
-  "layer",
-  "sparkles",
-  "school",
-] as const;
 
 const PROFILES = [
   {
@@ -328,6 +317,14 @@ const FAQ_ITEMS = [
 
 export default function App() {
   const [noticeOpen, setNoticeOpen] = useState(true);
+  const cms = useCms();
+  const notice = cms.notice;
+  const noticeShown = noticeOpen && noticeIsLive(notice);
+  const schoolLogos = cms.logos.filter((l) => l.visible);
+  // Repete os logos até encher a faixa (cada trilha precisa de ~10 itens para o loop não abrir buraco)
+  const marqueeLogos = schoolLogos.length
+    ? Array.from({ length: Math.max(1, Math.ceil(10 / schoolLogos.length)) }, () => schoolLogos).flat()
+    : [];
   const [headerStuck, setHeaderStuck] = useState(false);
   const [mobileCtaVisible, setMobileCtaVisible] = useState(false);
   const [backToTopVisible, setBackToTopVisible] = useState(false);
@@ -466,26 +463,65 @@ export default function App() {
     <div id="top" className={mobileCtaVisible ? "has-mcta" : undefined}>
       <IonsSpriteDefs />
 
-      {/* Aviso no topo */}
-      {noticeOpen && (
-        <div className="notice" id="notice">
+      {/* Aviso no topo: conteúdo, cor, ação e período vêm do back-office */}
+      {noticeShown && (
+        <div
+          className="notice"
+          id="notice"
+          style={{ background: notice.bg, color: noticeInk(notice.bg) }}
+        >
           <div className="wrap">
+            {notice.icon !== "none" && <Icon name={notice.icon} className="nt-ic" />}
             <p>
-              <b>Novidade</b> · Formação com inscrições abertas: primeiros passos na iônica.{" "}
-              <InteractiveTrigger
-                className="nt-more"
-                onClick={() => setModal({ kind: "evento" })}
-              >
-                Saiba mais
-              </InteractiveTrigger>
+              {notice.label && <b>{notice.label}</b>}
+              {notice.label && notice.text ? " · " : ""}
+              {notice.text}{" "}
+              {notice.action === "link" &&
+                (notice.actionUrl ? (
+                  <a
+                    className="nt-more"
+                    href={notice.actionUrl}
+                    target={notice.newTab ? "_blank" : undefined}
+                    rel={notice.newTab ? "noopener noreferrer" : undefined}
+                  >
+                    {notice.actionLabel}
+                  </a>
+                ) : (
+                  <InteractiveTrigger
+                    className="nt-more"
+                    onClick={() => setModal({ kind: "evento" })}
+                  >
+                    {notice.actionLabel}
+                  </InteractiveTrigger>
+                ))}
             </p>
-            <InteractiveTrigger
-              className="nt-close"
-              ariaLabel="Fechar aviso"
-              onClick={() => setNoticeOpen(false)}
-            >
-              <Icon name="xmark" />
-            </InteractiveTrigger>
+            {notice.action === "button" &&
+              (notice.actionUrl ? (
+                <a
+                  className="nt-btn"
+                  href={notice.actionUrl}
+                  target={notice.newTab ? "_blank" : undefined}
+                  rel={notice.newTab ? "noopener noreferrer" : undefined}
+                >
+                  {notice.actionLabel}
+                </a>
+              ) : (
+                <InteractiveTrigger
+                  className="nt-btn"
+                  onClick={() => setModal({ kind: "evento" })}
+                >
+                  {notice.actionLabel}
+                </InteractiveTrigger>
+              ))}
+            {notice.dismissible && (
+              <InteractiveTrigger
+                className="nt-close"
+                ariaLabel="Fechar aviso"
+                onClick={() => setNoticeOpen(false)}
+              >
+                <Icon name="xmark" />
+              </InteractiveTrigger>
+            )}
           </div>
         </div>
       )}
@@ -680,26 +716,22 @@ export default function App() {
             </Heading>
           </div>
 
-          <div
-            className="mq"
-            aria-label="Logo da escolas (espaços reservados)"
-            title="Logos reais, com autorização"
-          >
-            <ul className="mq-t">
-              {MARQUEE_ICONS.map((iconName, i) => (
-                <li key={`a-${i}`} className="mq-i">
-                  <Icon name={iconName} />
-                  <span>Logo da escola</span>
-                </li>
-              ))}
-              {MARQUEE_ICONS.map((iconName, i) => (
-                <li key={`b-${i}`} className="mq-i" aria-hidden="true">
-                  <Icon name={iconName} />
-                  <span>Logo da escola</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {marqueeLogos.length > 0 && (
+            <div className="mq" role="region" aria-label="Logos de escolas que usam a iônica">
+              <ul className="mq-t">
+                {marqueeLogos.map((logo, i) => (
+                  <li key={`a-${logo.id}-${i}`} className="mq-i mq-logo">
+                    <img src={logo.src} alt={logo.name} loading="lazy" decoding="async" />
+                  </li>
+                ))}
+                {marqueeLogos.map((logo, i) => (
+                  <li key={`b-${logo.id}-${i}`} className="mq-i mq-logo" aria-hidden="true">
+                    <img src={logo.src} alt="" loading="lazy" decoding="async" />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
 
         {/* Pilares: Para escolas que usam o material FTD e querem ir além do livro */}
