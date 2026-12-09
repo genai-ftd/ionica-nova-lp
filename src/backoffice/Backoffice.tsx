@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Button, Icon, IonicaLogo, IonsSpriteDefs } from "@/components/ions/primitives";
 import {
   type Cms,
@@ -443,7 +444,13 @@ function LogoEditor({ logos, setLogos }: { logos: CmsLogo[]; setLogos: (l: CmsLo
     if (j < 0 || j >= logos.length) return;
     const next = [...logos];
     [next[i], next[j]] = [next[j], next[i]];
-    setLogos(next);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || !document.startViewTransition) {
+      setLogos(next);
+      return;
+    }
+    // Anima a troca de posição: cada linha tem um view-transition-name próprio
+    document.startViewTransition(() => flushSync(() => setLogos(next)));
   };
   const update = (i: number, patch: Partial<CmsLogo>) => setLogos(logos.map((l, k) => (k === i ? { ...l, ...patch } : l)));
   const remove = (i: number) => {
@@ -525,7 +532,7 @@ function LogoEditor({ logos, setLogos }: { logos: CmsLogo[]; setLogos: (l: CmsLo
           <h2 id="l-list-h">Escolas cadastradas ({logos.length})</h2>
           <ul className="bo-list">
             {logos.map((l, i) => (
-              <li key={l.id} className={l.visible ? "" : "off"}>
+              <li key={l.id} className={l.visible ? "" : "off"} style={{ viewTransitionName: `bo-logo-${l.id.replace(/[^a-zA-Z0-9_-]/g, "")}` }}>
                 <span className="bo-list-img">
                   <img src={l.src} alt="" />
                 </span>
@@ -569,6 +576,16 @@ export default function Backoffice() {
   const [saved, setSaved] = useState<Cms>(loadCms);
   const [draft, setDraft] = useState<Cms>(saved);
   const [toast, setToast] = useState("");
+  // Mantém o texto durante o fade de saída (0.2s) para a pílula não sumir vazia
+  const [toastShown, setToastShown] = useState("");
+  useEffect(() => {
+    if (toast) {
+      setToastShown(toast);
+      return;
+    }
+    const t = window.setTimeout(() => setToastShown(""), 200);
+    return () => window.clearTimeout(t);
+  }, [toast]);
 
   const dirty = useMemo(
     () => JSON.stringify({ n: draft.notice, l: draft.logos }) !== JSON.stringify({ n: saved.notice, l: saved.logos }),
@@ -703,9 +720,9 @@ export default function Backoffice() {
       </div>
 
       <div className={`bo-toast${toast ? " show" : ""}`} role="status" aria-live="polite">
-        {toast && (
+        {toastShown && (
           <>
-            <Icon name="circle-check" /> {toast}
+            <Icon name="circle-check" /> {toastShown}
           </>
         )}
       </div>

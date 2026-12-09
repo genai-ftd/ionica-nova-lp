@@ -10,6 +10,7 @@ import {
   ModalShell,
   SelectField,
   TextField,
+  useExitPresence,
 } from "@/components/ions/primitives";
 
 export type ModalState =
@@ -413,27 +414,29 @@ export function AppModals({
   onClose: () => void;
   onOpenModal: (next: ModalState) => void;
 }) {
-  if (!modal) return null;
+  const [shown, closing] = useExitPresence(modal);
+  if (!shown) return null;
+  const modal_ = shown;
 
   const title =
-    modal.kind === "demo"
+    modal_.kind === "demo"
       ? "Agende uma demonstração"
-      : modal.kind === "evento"
+      : modal_.kind === "evento"
         ? "Primeiros passos na iônica"
-        : modal.topic
-          ? `${modal.topic} em 2 minutos`
+        : modal_.topic
+          ? `${modal_.topic} em 2 minutos`
           : "A iônica em 2 minutos";
 
   return (
-    <ModalShell open={true} title={title} onClose={onClose}>
-      {modal.kind === "demo" && (
+    <ModalShell open={true} closing={closing} title={title} onClose={onClose}>
+      {modal_.kind === "demo" && (
         <DemoModalContent
           onClose={onClose}
           onOpenVideo={() => onOpenModal({ kind: "video" })}
         />
       )}
-      {modal.kind === "evento" && <EventoModalContent onClose={onClose} />}
-      {modal.kind === "video" && (
+      {modal_.kind === "evento" && <EventoModalContent onClose={onClose} />}
+      {modal_.kind === "video" && (
         <>
           <div className="player">
             <img src={IMG.sala} alt="" />
@@ -459,6 +462,7 @@ export function SupportFab({
   showBackToTop?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const [panelShown, panelClosing] = useExitPresence(open);
   const wrapRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
 
@@ -502,8 +506,8 @@ export function SupportFab({
         <Icon name="arrow-right" className="ic-up" />
       </InteractiveTrigger>
 
-      {open && (
-        <div className="fab-p" id="fab-p">
+      {panelShown && (
+        <div className={`fab-p${panelClosing ? " closing" : ""}`} id="fab-p">
           <InteractiveTrigger
             className="fab-item interactive"
             onClick={() => {

@@ -16,6 +16,7 @@ import {
   SvIcon,
   Tag,
   UnderlineTabs,
+  useExitPresence,
 } from "@/components/ions/primitives";
 import {
   AppPhoneMockup,
@@ -348,6 +349,7 @@ export default function App() {
   const footerRef = useRef<HTMLElement>(null);
   const iaBtnRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const toastTimerRef = useRef<number | null>(null);
+  const [toastShown, toastClosing] = useExitPresence(toastMsg);
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -1323,9 +1325,9 @@ export default function App() {
       <AppModals modal={modal} onClose={() => setModal(null)} onOpenModal={setModal} />
 
       {/* Toast */}
-      {toastMsg && (
-        <div className="toast" role="status">
-          {toastMsg}
+      {toastShown && (
+        <div className={`toast${toastClosing ? " closing" : ""}`} role="status">
+          {toastShown}
         </div>
       )}
     </div>

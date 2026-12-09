@@ -6,7 +6,7 @@
  * Tab, Accordion variante FAQ, Dialog e controles de formulário) consumindo
  * exclusivamente os tokens CSS de `@make-kits/ds-ions-core-web/style.css`.
  */
-import React, { createElement, useEffect, useRef } from "react";
+import React, { createElement, useEffect, useRef, useState } from "react";
 import { SVG_SYMBOLS } from "@/data/svgSprites";
 
 const SVM: Record<string, string> = {
@@ -530,13 +530,38 @@ export function CheckboxField({
   );
 }
 
+/**
+ * Mantém o último valor montado por `ms` depois que ele vira null/false,
+ * para a saída animar antes de desmontar. Retorna [valor exibido, saindo?].
+ */
+export function useExitPresence<T>(value: T | null | false | undefined, ms = 150) {
+  const [shown, setShown] = useState<T | null>(value || null);
+  const [closing, setClosing] = useState(false);
+  useEffect(() => {
+    if (value) {
+      setShown(value);
+      setClosing(false);
+      return;
+    }
+    setClosing(true);
+    const t = window.setTimeout(() => {
+      setShown(null);
+      setClosing(false);
+    }, ms);
+    return () => window.clearTimeout(t);
+  }, [value, ms]);
+  return [value || shown, closing && !value] as const;
+}
+
 export function ModalShell({
   open,
+  closing = false,
   title,
   onClose,
   children,
 }: {
   open: boolean;
+  closing?: boolean;
   title: string;
   onClose: () => void;
   children: React.ReactNode;
@@ -559,7 +584,7 @@ export function ModalShell({
 
   return (
     <div
-      className="modal-backdrop"
+      className={`modal-backdrop${closing ? " closing" : ""}`}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
