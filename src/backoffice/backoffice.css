@@ -13,7 +13,7 @@
 
 .bo-label {
   display: block;
-  font: 600 var(--fs-14) / 1.4 var(--head);
+  font: 600 var(--fs-14) / 1.4 var(--body);
   color: var(--n1050);
 }
 
@@ -26,39 +26,28 @@
 .bo-login {
   min-height: 100dvh;
   display: grid;
-  place-items: center;
-  padding: var(--sp-24) var(--sp-16);
-  background:
-    radial-gradient(60% 50% at 85% 10%, var(--s100), transparent 70%),
-    radial-gradient(50% 40% at 10% 90%, var(--p100), transparent 70%),
-    var(--n100);
+  justify-items: center;
+  align-content: start;
+  padding: clamp(48px, 16vh, 160px) var(--sp-24) var(--sp-48);
+  background: var(--n50);
 }
 
 .bo-login-card {
-  width: min(420px, 100%);
+  width: min(360px, 100%);
   display: grid;
-  gap: var(--sp-16);
-  padding: var(--sp-40) var(--sp-32);
-  border-radius: var(--rd-24);
-  background: var(--n50);
-  box-shadow: var(--sh2);
+  gap: var(--sp-20);
 }
 
 .bo-login-logo {
-  height: 32px;
+  height: 28px;
   width: auto;
-  justify-self: center;
-}
-
-.bo-login-card h1,
-.bo-login-card > .bo-muted {
-  text-align: center;
+  justify-self: start;
+  margin-bottom: var(--sp-12);
 }
 
 .bo-login-card h1 {
-  font: 600 var(--fs-28) / 1.2 var(--head);
+  font: 600 var(--fs-24) / 1.25 var(--head);
   color: var(--n1050);
-  text-wrap: balance;
 }
 
 .bo-login-card .field {
@@ -86,10 +75,10 @@
 
 .bo {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
+  grid-template-columns: 256px minmax(0, 1fr);
   transition: grid-template-columns 0.2s var(--out);
   min-height: 100dvh;
-  background: var(--n100);
+  background: var(--n50);
 }
 
 .bo-side {
@@ -109,20 +98,19 @@
   display: flex;
   align-items: center;
   gap: var(--sp-12);
-  padding: 0 var(--sp-8);
+  min-height: 40px;
+  padding: 0 var(--sp-12);
 }
 
 .bo-brand svg {
-  height: 26px;
+  height: 22px;
   width: auto;
 }
 
 .bo-brand .bo-tagname {
-  padding: 2px 8px;
-  border-radius: var(--rd-pill);
-  background: var(--s100);
-  color: var(--s700);
-  font: 600 var(--fs-12) / 1.6 var(--head);
+  color: var(--n700);
+  font-size: var(--fs-14);
+  white-space: nowrap;
 }
 
 .bo-side nav {
@@ -130,28 +118,19 @@
   gap: 2px;
 }
 
-.bo-side-title {
-  padding: 0 var(--sp-12) var(--sp-8);
-  color: var(--n700);
-  font: 600 var(--fs-12) / 1.4 var(--head);
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-}
-
 .bo-nav {
   position: relative;
   display: flex;
   align-items: center;
   gap: var(--sp-12);
-  min-height: 44px;
+  min-height: 40px;
   padding: 0 var(--sp-12);
   border: 0;
   border-radius: var(--rd-8);
   background: none;
   color: var(--n800);
-  font: 500 var(--fs-14) / 1.3 var(--head);
+  font: 500 var(--fs-14) / 1.3 var(--body);
   text-align: left;
-  transition: background-color 0.15s, color 0.15s;
 }
 
 .bo-nav .ic {
@@ -164,13 +143,13 @@ button.bo-nav:hover {
 }
 
 .bo-nav.on {
-  background: var(--s100);
-  color: var(--s700);
+  background: var(--n100);
+  color: var(--n1050);
   font-weight: 600;
 }
 
 .bo-nav.on .ic {
-  color: var(--s600);
+  color: var(--n1050);
 }
 
 .bo-nav .bo-dot {
@@ -180,7 +159,7 @@ button.bo-nav:hover {
 
 .bo-side-foot {
   display: grid;
-  gap: 2px;
+  gap: var(--sp-4);
   margin-top: auto;
 }
 
@@ -202,14 +181,7 @@ button.bo-nav:hover {
   }
   .bo.mini .bo-brand {
     justify-content: center;
-    min-height: 28px;
     padding: 0;
-  }
-  .bo.mini .bo-side-title {
-    visibility: hidden;
-    overflow: hidden;
-    padding-inline: 0;
-    white-space: nowrap;
   }
   .bo.mini .bo-nav {
     justify-content: center;
@@ -228,12 +200,12 @@ button.bo-nav:hover {
     white-space: nowrap;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.15s ease-out, translate 0.15s ease-out;
   }
   .bo.mini .bo-nav:hover .bo-nav-l,
   .bo.mini .bo-nav:focus-visible .bo-nav-l {
     translate: 0 -50%;
     opacity: 1;
+    transition: opacity 0.15s ease-out, translate 0.15s ease-out;
   }
   .bo.mini .bo-nav .bo-dot {
     position: absolute;
@@ -254,18 +226,13 @@ button.bo-nav:hover {
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-16);
-  padding: var(--sp-24) var(--sp-40);
-  background: var(--n50);
+  min-height: 88px;
+  padding: var(--sp-16) var(--sp-40);
   box-shadow: 0 1px 0 var(--n200);
 }
 
-.bo-crumb {
-  color: var(--n700);
-  font-size: var(--fs-14);
-}
-
 .bo-top h1 {
-  font: 600 var(--fs-28) / 1.25 var(--head);
+  font: 600 var(--fs-24) / 1.25 var(--head);
   color: var(--n1050);
 }
 
@@ -275,45 +242,56 @@ button.bo-nav:hover {
   gap: var(--sp-16);
 }
 
-.bo-user {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-8);
-  max-width: 220px;
-  color: var(--n800);
-  font-size: var(--fs-14);
-}
-
 .bo-user-mail {
   overflow: hidden;
+  max-width: 240px;
+  color: var(--n700);
+  font-size: var(--fs-14);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.bo-avatar {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--s600);
-  color: var(--n50);
-  font: 600 var(--fs-14) / 1 var(--head);
-}
-
 .bo-logout {
   min-height: 44px;
-  padding: 0 var(--sp-8);
+  padding: 0 var(--sp-4);
   border: 0;
   background: none;
-  color: var(--s700);
-  font: 600 var(--fs-14) / 1 var(--head);
+  color: var(--n1050);
+  font: 600 var(--fs-14) / 1 var(--body);
+}
+
+.bo-logout:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Botões um passo menores que os da LP: aqui é ferramenta de trabalho */
+.bo .btn {
+  min-height: 40px;
+  padding: 0 var(--sp-16);
+  border-width: 1px;
+  font-family: var(--body);
+  letter-spacing: 0;
+}
+
+.bo .btn.ter {
+  padding: 0;
+}
+
+.bo .btn.out {
+  border-color: var(--n500);
+  color: var(--n1050);
+}
+
+.bo .btn.out:hover {
+  background: var(--n100);
+  border-color: var(--n700);
+  box-shadow: none;
 }
 
 .bo-content {
   flex: 1;
-  padding: var(--sp-32) var(--sp-40) var(--sp-120);
+  padding: var(--sp-32) var(--sp-40) var(--sp-64);
 }
 
 /* ---------- Cards and controls */
@@ -321,16 +299,40 @@ button.bo-nav:hover {
 .bo-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: var(--sp-16);
-  padding: var(--sp-24);
-  border-radius: var(--rd-16);
-  background: var(--n50);
-  box-shadow: inset 0 0 0 1px var(--n200);
 }
 
+/* Seção do formulário: título à esquerda, campos à direita, linha fina entre elas */
+.bo-sec {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: var(--sp-16) var(--sp-24);
+  padding-block: var(--sp-32);
+}
+
+.bo-sec:first-child {
+  padding-top: 0;
+}
+
+.bo-sec + .bo-sec {
+  border-top: 1px solid var(--n200);
+}
+
+.bo-sec > .bo-switch-row {
+  grid-column: 1 / -1;
+}
+
+.bo-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-20);
+}
+
+.bo-sec h2,
 .bo-card h2,
 .bo-preview h2 {
-  font: 600 var(--fs-18) / 1.3 var(--head);
+  font: 600 var(--fs-16) / 1.4 var(--head);
   color: var(--n1050);
 }
 
@@ -393,7 +395,7 @@ button.bo-nav:hover {
 }
 
 .bo-switch-row .bo-label {
-  font-size: var(--fs-16);
+  font: 600 var(--fs-16) / 1.4 var(--head);
 }
 
 .bo-switch {
@@ -444,27 +446,40 @@ button.bo-nav:hover {
 .bo-seg {
   display: inline-flex;
   justify-self: start;
-  padding: 4px;
-  border-radius: var(--rd-12);
-  background: var(--n100);
+  border: 1px solid var(--n500);
+  border-radius: var(--rd-8);
 }
 
 .bo-seg button {
   min-height: 40px;
   padding: 0 var(--sp-16);
   border: 0;
-  border-radius: var(--rd-8);
   background: none;
-  color: var(--n800);
-  font: 500 var(--fs-14) / 1 var(--head);
-  transition: background-color 0.15s ease-out, color 0.15s ease-out, scale 0.15s ease-out;
+  color: var(--n900);
+  font: 500 var(--fs-14) / 1 var(--body);
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
+}
+
+.bo-seg button + button {
+  border-left: 1px solid var(--n500);
+}
+
+.bo-seg button:first-child {
+  border-radius: 7px 0 0 7px;
+}
+
+.bo-seg button:last-child {
+  border-radius: 0 7px 7px 0;
+}
+
+.bo-seg button:hover:not(.on) {
+  background: var(--n100);
 }
 
 .bo-seg button.on {
-  background: var(--n50);
-  color: var(--s700);
+  background: var(--s600);
+  color: var(--n50);
   font-weight: 600;
-  box-shadow: var(--sh1);
 }
 
 .bo-swatches {
@@ -481,7 +496,7 @@ button.bo-nav:hover {
   width: 40px;
   height: 40px;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--rd-8);
   box-shadow: inset 0 0 0 1px rgba(13, 7, 18, 0.12);
   color: var(--n50);
   cursor: pointer;
@@ -497,7 +512,9 @@ button.bo-nav:hover {
 }
 
 .bo-swatch-custom {
-  background: conic-gradient(#ff0098, #ff7500, #f2b705, #2b8a3e, #1971c2, #8600f4, #ff0098);
+  background: var(--n50);
+  box-shadow: inset 0 0 0 1px var(--n500);
+  color: var(--n900);
 }
 
 .bo-swatch-custom input {
@@ -509,7 +526,6 @@ button.bo-nav:hover {
 
 .bo-swatch-custom .ic {
   pointer-events: none;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4));
 }
 
 .bo-hex {
@@ -517,27 +533,6 @@ button.bo-nav:hover {
   height: 40px;
   font-variant-numeric: tabular-nums;
   text-transform: uppercase;
-}
-
-.bo-contrast {
-  display: flex;
-  gap: var(--sp-8);
-  align-items: flex-start;
-  font-size: var(--fs-14);
-  line-height: 1.5;
-}
-
-.bo-contrast .ic {
-  flex: none;
-  margin-top: 3px;
-}
-
-.bo-contrast.ok {
-  color: #1f7a33;
-}
-
-.bo-contrast.warn {
-  color: var(--warn700);
 }
 
 .bo-chips {
@@ -552,33 +547,26 @@ button.bo-nav:hover {
   align-items: center;
   gap: 6px;
   min-height: 40px;
-  padding: 0 var(--sp-16);
+  padding: 0 var(--sp-12);
   border: 1px solid var(--n500);
-  border-radius: var(--rd-pill);
+  border-radius: var(--rd-8);
   background: var(--n50);
   color: var(--n900);
-  font: 500 var(--fs-14) / 1 var(--head);
+  font: 500 var(--fs-14) / 1 var(--body);
 }
 
 .bo-chip.on {
   border-color: var(--s600);
-  background: var(--s100);
+  box-shadow: inset 0 0 0 1px var(--s600);
   color: var(--s700);
   font-weight: 600;
 }
 
 .bo-pill {
-  padding: 2px 10px;
-  border-radius: var(--rd-pill);
-  background: var(--n100);
+  flex: none;
   color: var(--n700);
-  font: 600 var(--fs-12) / 1.7 var(--head);
+  font-size: var(--fs-14);
   white-space: nowrap;
-}
-
-.bo-pill.ok {
-  background: #e3f6e6;
-  color: #1f7a33;
 }
 
 .bo-error {
@@ -590,8 +578,8 @@ button.bo-nav:hover {
 
 .bo-editor {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: var(--sp-24);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--sp-56);
   align-items: start;
 }
 
@@ -610,18 +598,14 @@ button.bo-nav:hover {
 
 .bo-form {
   display: grid;
-  gap: var(--sp-16);
 }
 
 .bo-preview {
   position: sticky;
-  top: var(--sp-24);
+  top: var(--sp-32);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-8);
-  padding: var(--sp-24);
-  border-radius: var(--rd-16);
-  background: var(--n50);
-  box-shadow: inset 0 0 0 1px var(--n200);
 }
 
 .bo-preview-head {
@@ -637,9 +621,9 @@ button.bo-nav:hover {
 
 .bo-frame {
   overflow: hidden;
-  border-radius: var(--rd-12);
-  background: var(--n100);
-  box-shadow: inset 0 0 0 1px var(--n200);
+  border: 1px solid var(--n300);
+  border-radius: var(--rd-8);
+  background: var(--n50);
 }
 
 .bo-frame-m {
@@ -763,22 +747,21 @@ button.bo-nav:hover {
 
 .bo-logos {
   display: grid;
-  gap: var(--sp-24);
+  gap: var(--sp-40);
 }
 
 .bo-mq {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-12);
-  padding: var(--sp-16);
-  border-radius: var(--rd-12);
-  background: var(--n100);
 }
 
 .bo-logo-grid {
   display: grid;
-  grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.2fr);
-  gap: var(--sp-24);
+  grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
+  gap: var(--sp-56);
+  padding-top: var(--sp-32);
+  border-top: 1px solid var(--n200);
   align-items: start;
 }
 
@@ -786,11 +769,11 @@ button.bo-nav:hover {
   display: grid;
   justify-items: center;
   gap: 6px;
-  padding: var(--sp-24) var(--sp-16);
-  border: 2px dashed var(--n400);
-  border-radius: var(--rd-12);
-  background: var(--n100);
+  padding: var(--sp-32) var(--sp-16);
+  border: 1px dashed var(--n600);
+  border-radius: var(--rd-8);
   color: var(--n800);
+  font-size: var(--fs-14);
   text-align: center;
   cursor: pointer;
   transition: border-color 0.15s, background-color 0.15s;
@@ -800,12 +783,7 @@ button.bo-nav:hover {
 .bo-drop.drag,
 .bo-drop:focus-within {
   border-color: var(--s600);
-  background: var(--s100);
-}
-
-.bo-drop > .ic {
-  font-size: 28px;
-  color: var(--s600);
+  background: var(--n100);
 }
 
 .bo-drop b {
@@ -831,18 +809,17 @@ button.bo-nav:hover {
 
 .bo-list {
   display: grid;
-  gap: var(--sp-8);
+  border-top: 1px solid var(--n200);
 }
 
 .bo-list li {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr) auto;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--sp-12);
-  padding: var(--sp-8);
-  border-radius: var(--rd-12);
-  box-shadow: inset 0 0 0 1px var(--n200);
-  transition: opacity 0.2s;
+  gap: var(--sp-16);
+  padding: var(--sp-12) 0;
+  border-bottom: 1px solid var(--n200);
+  background: var(--n50);
 }
 
 .bo-list li.off .bo-list-img,
@@ -852,10 +829,9 @@ button.bo-nav:hover {
 
 .bo-list-img {
   display: grid;
-  place-items: center;
-  height: 52px;
-  border-radius: var(--rd-8);
-  background: var(--n100);
+  justify-items: start;
+  align-items: center;
+  height: 44px;
 }
 
 .bo-list-img img {
@@ -930,27 +906,22 @@ button.bo-nav:hover {
 
 .bo-items {
   display: grid;
-  gap: var(--sp-8);
   margin: 0;
   padding: 0;
+  border-top: 1px solid var(--n200);
   list-style: none;
 }
 
 .bo-item {
-  border-radius: var(--rd-12);
+  border-bottom: 1px solid var(--n200);
   background: var(--n50);
-  box-shadow: inset 0 0 0 1px var(--n200);
-}
-
-.bo-item.open {
-  box-shadow: inset 0 0 0 1px var(--s300);
 }
 
 .bo-item-head {
   display: flex;
   align-items: center;
-  gap: var(--sp-4);
-  padding: var(--sp-8);
+  gap: var(--sp-8);
+  padding: var(--sp-8) 0;
 }
 
 .bo-item-toggle {
@@ -960,17 +931,17 @@ button.bo-nav:hover {
   align-items: center;
   gap: var(--sp-12);
   min-height: 48px;
-  padding: var(--sp-4) var(--sp-8);
+  padding: var(--sp-4) 0;
   border: 0;
-  border-radius: var(--rd-8);
   background: none;
   color: var(--n1050);
   text-align: left;
-  transition: background-color 0.15s ease-out;
 }
 
-.bo-item-toggle:hover {
-  background: var(--n100);
+.bo-item-toggle:hover b,
+.bo-item-toggle:hover .bo-item-edit {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .bo-item-tx {
@@ -980,7 +951,7 @@ button.bo-nav:hover {
 
 .bo-item-tx b {
   display: block;
-  font: 600 var(--fs-14) / 1.4 var(--head);
+  font: 600 var(--fs-16) / 1.4 var(--body);
   overflow-wrap: anywhere;
 }
 
@@ -1001,8 +972,9 @@ button.bo-nav:hover {
 
 .bo-item-edit {
   flex: none;
-  color: var(--s700);
-  font: 600 var(--fs-14) / 1 var(--head);
+  color: var(--s600);
+  font-size: var(--fs-14);
+  font-weight: 600;
 }
 
 .bo-item-head .bo-switch {
@@ -1023,8 +995,8 @@ button.bo-nav:hover {
 
 .bo-item-body {
   display: grid;
-  gap: var(--sp-16);
-  padding: var(--sp-8) var(--sp-16) var(--sp-20);
+  gap: var(--sp-20);
+  padding: var(--sp-12) 0 var(--sp-32);
 }
 
 .bo-avatar-row {
@@ -1059,32 +1031,21 @@ button.bo-nav:hover {
 }
 
 .bo-pill.warn {
-  background: var(--warn100);
   color: var(--warn700);
+  font-weight: 600;
 }
 
 .bo-note {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sp-8);
   color: var(--n800);
   font-size: var(--fs-14);
   line-height: 1.5;
 }
 
-.bo-note .ic {
-  flex: none;
-  margin-top: 3px;
-  color: var(--s600);
-}
-
 .bo-empty {
-  padding: var(--sp-24) var(--sp-16);
-  border-radius: var(--rd-12);
-  background: var(--n100);
+  padding-block: var(--sp-24);
+  border-top: 1px solid var(--n200);
   color: var(--n800);
   font-size: var(--fs-14);
-  text-align: center;
 }
 
 .bo-preview-scroll {
@@ -1101,9 +1062,8 @@ button.bo-nav:hover {
 }
 
 .bo-stats {
-  padding: var(--sp-24);
-  border-radius: var(--rd-12);
-  background: var(--n100);
+  padding-bottom: var(--sp-32);
+  border-bottom: 1px solid var(--n200);
 }
 
 .bo-stats .stat b {
@@ -1112,7 +1072,6 @@ button.bo-nav:hover {
 
 .bo-stats .cap {
   margin-top: var(--sp-12);
-  font-style: italic;
 }
 
 /* ---------- Publish bar and toast */
@@ -1120,18 +1079,19 @@ button.bo-nav:hover {
 .bo-bar {
   position: sticky;
   bottom: 0;
+  z-index: 5;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-16);
+  gap: var(--sp-12) var(--sp-24);
   padding: var(--sp-16) var(--sp-40);
-  background: color-mix(in oklab, var(--n50) 88%, transparent);
-  -webkit-backdrop-filter: saturate(180%) blur(16px);
-  backdrop-filter: saturate(180%) blur(16px);
+  background: var(--n50);
   box-shadow: 0 -1px 0 var(--n200);
 }
 
 .bo-bar-status {
+  flex: 1 1 260px;
   display: flex;
   align-items: center;
   gap: var(--sp-8);
@@ -1141,17 +1101,17 @@ button.bo-nav:hover {
 
 .bo-bar-actions {
   display: flex;
-  gap: var(--sp-8);
+  align-items: center;
+  flex: none;
+  gap: var(--sp-24);
+  margin-left: auto;
 }
 
 .bo-dot {
+  flex: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-}
-
-.bo-dot.ok {
-  background: #2b8a3e;
 }
 
 .bo-dot.warn {
@@ -1172,6 +1132,8 @@ button.bo-nav:hover {
   color: var(--n50);
   font-size: var(--fs-14);
   box-shadow: var(--sh2);
+  width: max-content;
+  max-width: calc(100vw - 32px);
   translate: -50% 16px;
   opacity: 0;
   pointer-events: none;
@@ -1218,12 +1180,15 @@ button.bo-nav:hover {
     overflow-x: auto;
     gap: var(--sp-4);
   }
-  .bo-side-title,
   .bo-side-foot {
     display: none;
   }
   .bo-nav {
     flex: none;
+    min-height: 44px;
+  }
+  .bo-toast {
+    bottom: 124px;
   }
   .bo-top {
     flex-wrap: wrap;
@@ -1240,10 +1205,23 @@ button.bo-nav:hover {
     align-items: stretch;
     padding: var(--sp-12) var(--sp-16);
   }
-  .bo-bar-actions .btn {
-    flex: 1;
-    min-width: 0;
-    padding-inline: var(--sp-8);
+  .bo-bar-status {
+    flex: none;
+  }
+  /* Sem largura para os dois lado a lado, Publicar sobe e Descartar fica embaixo */
+  .bo-bar-actions {
+    flex-wrap: wrap-reverse;
+    gap: var(--sp-4) var(--sp-12);
+    margin-left: 0;
+  }
+  .bo .bo-bar-actions .btn {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding-inline: var(--sp-12);
+  }
+  .bo-sec {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: var(--sp-24);
   }
   .bo-row2 {
     grid-template-columns: 1fr;

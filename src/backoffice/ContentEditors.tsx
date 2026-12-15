@@ -131,7 +131,7 @@ function ListHead({ id, title, hint, addLabel, addRef, onAdd }: { id: string; ti
         <h2 id={id}>{title}</h2>
         <p className="bo-hint">{hint}</p>
       </div>
-      <Button variant="secondary" icon="plus" buttonRef={addRef} onClick={onAdd}>
+      <Button variant="secondary" buttonRef={addRef} onClick={onAdd}>
         {addLabel}
       </Button>
     </div>
@@ -219,8 +219,8 @@ export function QuoteEditor({ quotes, setQuotes, focusItem }: { quotes: CmsQuote
       <section className="bo-card" aria-labelledby="q-h">
         <ListHead
           id="q-h"
-          title={`Depoimentos (${quotes.length})`}
-          hint="Até 3 aparecem lado a lado no site. A partir do 4º, viram um carrossel."
+          title={`${quotes.length} ${quotes.length === 1 ? "depoimento" : "depoimentos"}`}
+          hint="Com mais de 3, o site mostra um carrossel."
           addLabel="Novo depoimento"
           addRef={list.addRef}
           onAdd={() => list.add({ id: `q${Date.now()}`, text: "", name: "", role: "", school: "", avatar: "", visible: true })}
@@ -247,7 +247,7 @@ export function QuoteEditor({ quotes, setQuotes, focusItem }: { quotes: CmsQuote
                 onVisible={(v) => list.update(q.id, { visible: v })}
                 onRemove={() => list.remove(q, label)}
               >
-                <Field id={`${q.id}-t`} label="Depoimento" counter={`${q.text.length}/180`} hint="As aspas entram sozinhas." error={tried && blank(q.text) ? "Escreva o depoimento." : ""}>
+                <Field id={`${q.id}-t`} label="Depoimento" counter={`${q.text.length}/180`} hint="Escreva sem aspas. O site coloca." error={tried && blank(q.text) ? "Escreva o depoimento." : ""}>
                   <textarea
                     id={`${q.id}-t`}
                     className="field-control bo-textarea"
@@ -294,7 +294,7 @@ export function QuoteEditor({ quotes, setQuotes, focusItem }: { quotes: CmsQuote
           {visible.map((q) => (
             <QuoteCard key={q.id} quote={q.text ? q : { ...q, text: "Escreva o depoimento" }} />
           ))}
-          {!visible.length && <p className="bo-muted">Sem depoimentos visíveis, a seção “Quem usa conta” some do site.</p>}
+          {!visible.length && <p className="bo-muted">Sem depoimentos visíveis, a seção “Quem usa conta” não aparece no site.</p>}
         </div>
       </aside>
     </div>
@@ -331,7 +331,7 @@ export function StatEditor({
     <div className="bo-logos">
       <section className="bo-card" aria-labelledby="s-prev-h">
         <div className="bo-preview-head">
-          <h2 id="s-prev-h">Como aparece no site</h2>
+          <h2 id="s-prev-h">No site</h2>
           <span className={`bo-pill${visible.length ? " ok" : ""}`}>
             {visible.length} de {MAX_STATS}
           </span>
@@ -353,8 +353,8 @@ export function StatEditor({
       <section className="bo-card" aria-labelledby="s-h">
         <ListHead
           id="s-h"
-          title={`Números (${stats.length})`}
-          hint={full ? "A faixa já tem 4 números visíveis. Oculte um para exibir outro." : "Até 4 números visíveis."}
+          title={`${stats.length} ${stats.length === 1 ? "número" : "números"}`}
+          hint={full ? "O site mostra até 4. Oculte um para exibir outro." : "O site mostra até 4."}
           addLabel="Novo número"
           addRef={list.addRef}
           onAdd={() => list.add({ id: `s${Date.now()}`, value: "", label: "", visible: !full })}
@@ -406,14 +406,14 @@ export function StatEditor({
                 </div>
                 {STAT_ALSO[s.id] && (
                   <p className="bo-note">
-                    <Icon name="circle-info" /> {STAT_ALSO[s.id]}
+                    {STAT_ALSO[s.id]}
                   </p>
                 )}
               </ItemRow>
             );
           })}
         </ul>
-        <Field id="s-src" label="Fonte dos números" counter={`${source.length}/120`} hint="Aparece em letras pequenas embaixo da faixa. Inclua o período.">
+        <Field id="s-src" label="Fonte dos números" counter={`${source.length}/120`} hint="Aparece abaixo dos números. Inclua o período.">
           <input id="s-src" className="field-control" maxLength={120} value={source} onChange={(e) => setSource(e.target.value)} />
         </Field>
       </section>
@@ -432,8 +432,8 @@ export function FaqEditor({ faqs, setFaqs, focusItem }: { faqs: CmsFaq[]; setFaq
       <section className="bo-card" aria-labelledby="f-h">
         <ListHead
           id="f-h"
-          title={`Perguntas (${faqs.length})`}
-          hint="Coloque no começo as dúvidas que mais travam a contratação."
+          title={`${faqs.length} ${faqs.length === 1 ? "pergunta" : "perguntas"}`}
+          hint="O site segue esta ordem."
           addLabel="Nova pergunta"
           addRef={list.addRef}
           onAdd={() => list.add({ id: `f${Date.now()}`, question: "", answer: "", visible: true })}
@@ -469,7 +469,7 @@ export function FaqEditor({ faqs, setFaqs, focusItem }: { faqs: CmsFaq[]; setFaq
                     onChange={(e) => list.update(f.id, { question: e.target.value })}
                   />
                 </Field>
-                <Field id={`${f.id}-a`} label="Resposta" counter={`${f.answer.length}/400`} hint="Responda na primeira frase e explique depois." error={tried && blank(f.answer) ? "Escreva a resposta." : ""}>
+                <Field id={`${f.id}-a`} label="Resposta" counter={`${f.answer.length}/400`} hint="Comece pela resposta direta." error={tried && blank(f.answer) ? "Escreva a resposta." : ""}>
                   <textarea
                     id={`${f.id}-a`}
                     className="field-control bo-textarea"
@@ -492,7 +492,6 @@ export function FaqEditor({ faqs, setFaqs, focusItem }: { faqs: CmsFaq[]; setFaq
           <h2>Pré-visualização</h2>
           <span className={`bo-pill${visible.length ? " ok" : ""}`}>{visible.length ? `${visible.length} no site` : "Seção oculta"}</span>
         </div>
-        <p className="bo-hint">A pergunta que você edita abre aqui também.</p>
         <div className="bo-preview-scroll">
           {visible.length ? (
             <div className="accs">

@@ -60,7 +60,6 @@ function Login({ onLogin }: { onLogin: (email: string) => void }) {
       <form className="bo-login-card" onSubmit={submit}>
         <IonicaLogo className="bo-login-logo" />
         <h1>Back-office da nova LP</h1>
-        <p className="bo-muted">Entre para editar o conteúdo do site.</p>
 
         <div className="field">
           <label htmlFor="bo-email">E-mail</label>
@@ -119,15 +118,15 @@ function PublishBar({
       <p className="bo-bar-status" aria-live="polite">
         {dirty ? (
           <>
-            <span className="bo-dot warn" /> Alterações ainda não publicadas
+            <span className="bo-dot warn" /> Alterações não publicadas
           </>
         ) : when ? (
           <>
-            <span className="bo-dot ok" /> Publicado em {when} por {saved.updatedBy}
+            Publicado em {when} por {saved.updatedBy}
           </>
         ) : (
           <>
-            <span className="bo-dot ok" /> Site com o conteúdo padrão
+            Site com o conteúdo padrão
           </>
         )}
       </p>
@@ -135,7 +134,7 @@ function PublishBar({
         <Button variant="tertiary" disabled={!dirty} onClick={onDiscard}>
           Descartar alterações
         </Button>
-        <Button disabled={!dirty} onClick={onPublish} icon="send">
+        <Button disabled={!dirty} onClick={onPublish}>
           Publicar no site
         </Button>
       </div>
@@ -165,28 +164,31 @@ function NoticeEditor({ draft, setDraft }: { draft: CmsNotice; setDraft: (n: Cms
   return (
     <div className="bo-editor">
       <div className="bo-form">
-        <section className="bo-card">
+        <section className="bo-sec">
           <Switch
             id="n-enabled"
             checked={draft.enabled}
             onChange={(v) => set("enabled", v)}
             label="Exibir aviso no site"
-            hint="Desligado, a faixa some do topo da página."
+            hint="Faixa acima do menu do site."
           />
         </section>
 
-        <section className="bo-card" aria-labelledby="n-msg-h">
+        <section className="bo-sec" aria-labelledby="n-msg-h">
           <h2 id="n-msg-h">Mensagem</h2>
-          <Field id="n-label" label="Etiqueta (opcional)" hint="Aparece em negrito antes do texto. Ex.: Novidade, Evento, Inscrições abertas." counter={`${draft.label.length}/20`}>
+          <div className="bo-fields">
+          <Field id="n-label" label="Etiqueta (opcional)" hint="Em negrito, antes do texto. Ex.: Novidade, Evento." counter={`${draft.label.length}/20`}>
             <input id="n-label" className="field-control" maxLength={20} value={draft.label} onChange={(e) => set("label", e.target.value)} />
           </Field>
-          <Field id="n-text" label="Texto" counter={`${draft.text.length}/120`} hint="Uma frase curta. No celular ela quebra em até 3 linhas.">
+          <Field id="n-text" label="Texto" counter={`${draft.text.length}/120`} hint="No celular, ocupa até 3 linhas.">
             <textarea id="n-text" className="field-control bo-textarea" maxLength={120} rows={2} value={draft.text} onChange={(e) => set("text", e.target.value)} />
           </Field>
+          </div>
         </section>
 
-        <section className="bo-card" aria-labelledby="n-act-h">
+        <section className="bo-sec" aria-labelledby="n-act-h">
           <h2 id="n-act-h">Ação</h2>
+          <div className="bo-fields">
           <div className="bo-seg" role="radiogroup" aria-label="Tipo de ação">
             {(
               [
@@ -205,7 +207,7 @@ function NoticeEditor({ draft, setDraft }: { draft: CmsNotice; setDraft: (n: Cms
               <Field id="n-al" label={draft.action === "link" ? "Texto do link" : "Texto do botão"} counter={`${draft.actionLabel.length}/24`}>
                 <input id="n-al" className="field-control" maxLength={24} value={draft.actionLabel} onChange={(e) => set("actionLabel", e.target.value)} />
               </Field>
-              <Field id="n-url" label="Endereço (URL)" hint={urlBad ? "Use um endereço que comece com https://, / ou #." : "Vazio: abre o pop-up do evento que já existe no site."}>
+              <Field id="n-url" label="Endereço (URL)" hint={urlBad ? "Use um endereço que comece com https://, / ou #." : "Se ficar vazio, abre o pop-up do evento."}>
                 <input id="n-url" className="field-control" inputMode="url" placeholder="https://" value={draft.actionUrl} aria-invalid={urlBad ? "true" : "false"} onChange={(e) => set("actionUrl", e.target.value)} />
               </Field>
               <label className="bo-check">
@@ -213,10 +215,12 @@ function NoticeEditor({ draft, setDraft }: { draft: CmsNotice; setDraft: (n: Cms
               </label>
             </>
           )}
+          </div>
         </section>
 
-        <section className="bo-card" aria-labelledby="n-vis-h">
-          <h2 id="n-vis-h">Visual</h2>
+        <section className="bo-sec" aria-labelledby="n-vis-h">
+          <h2 id="n-vis-h">Aparência</h2>
+          <div className="bo-fields">
           <p className="bo-label" id="n-bg-l">
             Cor de fundo
           </p>
@@ -242,10 +246,10 @@ function NoticeEditor({ draft, setDraft }: { draft: CmsNotice; setDraft: (n: Cms
             </label>
             <input className="field-control bo-hex" aria-label="Código da cor (hex)" value={draft.bg} maxLength={7} onChange={(e) => set("bg", e.target.value)} />
           </div>
-          <p className={`bo-contrast${ratio >= 4.5 ? " ok" : " warn"}`}>
-            <Icon name={ratio >= 4.5 ? "circle-check" : "circle-info"} />
-            Texto {ink === "#FFFCFF" ? "branco" : "escuro"} escolhido automaticamente · contraste {ratio.toFixed(1).replace(".", ",")}:1
-            {ratio >= 4.5 ? " (leitura confortável)" : " (abaixo de 4,5:1, escolha uma cor mais clara ou mais escura)"}
+          <p className={ratio >= 4.5 ? "bo-hint" : "bo-error"}>
+            {ratio >= 4.5
+              ? `O texto fica ${ink === "#FFFCFF" ? "branco" : "escuro"}. Contraste ${ratio.toFixed(1).replace(".", ",")}:1.`
+              : `Contraste baixo (${ratio.toFixed(1).replace(".", ",")}:1). Escolha uma cor mais clara ou mais escura.`}
           </p>
 
           <p className="bo-label" id="n-ic-l">
@@ -262,11 +266,13 @@ function NoticeEditor({ draft, setDraft }: { draft: CmsNotice; setDraft: (n: Cms
           <label className="bo-check">
             <input type="checkbox" checked={draft.dismissible} onChange={(e) => set("dismissible", e.target.checked)} /> Mostrar botão de fechar (×)
           </label>
+          </div>
         </section>
 
-        <section className="bo-card" aria-labelledby="n-per-h">
+        <section className="bo-sec" aria-labelledby="n-per-h">
           <h2 id="n-per-h">Período</h2>
-          <p className="bo-hint">Opcional. Fora do período, o aviso some sozinho.</p>
+          <div className="bo-fields">
+          <p className="bo-hint">Opcional. Fora dessas datas, o aviso não aparece.</p>
           <div className="bo-row2">
             <Field id="n-start" label="Começa em">
               <input id="n-start" type="date" className="field-control" value={draft.start} onChange={(e) => set("start", e.target.value)} />
@@ -274,6 +280,7 @@ function NoticeEditor({ draft, setDraft }: { draft: CmsNotice; setDraft: (n: Cms
             <Field id="n-end" label="Termina em">
               <input id="n-end" type="date" className="field-control" value={draft.end} min={draft.start || undefined} onChange={(e) => set("end", e.target.value)} />
             </Field>
+          </div>
           </div>
         </section>
       </div>
@@ -405,10 +412,10 @@ function LogoEditor({ logos, setLogos }: { logos: CmsLogo[]; setLogos: (l: CmsLo
     <div className="bo-logos">
       <section className="bo-card" aria-labelledby="l-prev-h">
         <div className="bo-preview-head">
-          <h2 id="l-prev-h">Como aparece no site</h2>
+          <h2 id="l-prev-h">No site</h2>
           <span className="bo-pill ok">{visible.length} visíveis</span>
         </div>
-        <p className="bo-hint">Na faixa os logos ficam em preto e branco. Passe o mouse para ver a cor original, como no site.</p>
+        <p className="bo-hint">Os logos aparecem em preto e branco. A cor volta ao passar o mouse.</p>
         <div className="bo-mq">
           {visible.length ? (
             visible.map((l) => (
@@ -417,7 +424,7 @@ function LogoEditor({ logos, setLogos }: { logos: CmsLogo[]; setLogos: (l: CmsLo
               </span>
             ))
           ) : (
-            <p className="bo-muted">Nenhum logo visível: a faixa some do site.</p>
+            <p className="bo-muted">Nenhum logo visível. A faixa não aparece no site.</p>
           )}
         </div>
       </section>
@@ -446,16 +453,15 @@ function LogoEditor({ logos, setLogos }: { logos: CmsLogo[]; setLogos: (l: CmsLo
               </span>
             ) : (
               <>
-                <Icon name="file-down" />
                 <span>
                   <b>Escolha o arquivo</b> ou arraste aqui
                 </span>
-                <span className="bo-hint">PNG, JPG, WEBP ou SVG, colorido e de preferência com fundo transparente</span>
+                <span className="bo-hint">PNG, JPG, WEBP ou SVG. Prefira fundo transparente.</span>
               </>
             )}
           </label>
-          {preview && <p className="bo-hint">À esquerda o original; à direita, como fica na faixa. {file?.name}</p>}
-          <Field id="l-name" label="Nome da escola" hint="Também é lido por leitores de tela.">
+          {preview && <p className="bo-hint">Original e versão do site. {file?.name}</p>}
+          <Field id="l-name" label="Nome da escola" hint="Leitores de tela leem este nome.">
             <input ref={nameRef} id="l-name" className="field-control" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
           </Field>
           {error && (
@@ -463,13 +469,13 @@ function LogoEditor({ logos, setLogos }: { logos: CmsLogo[]; setLogos: (l: CmsLo
               {error}
             </p>
           )}
-          <Button icon="plus" onClick={add} busy={busy} disabled={busy}>
+          <Button variant="secondary" onClick={add} busy={busy} disabled={busy}>
             Adicionar à lista
           </Button>
         </section>
 
         <section className="bo-card" aria-labelledby="l-list-h">
-          <h2 id="l-list-h">Escolas cadastradas ({logos.length})</h2>
+          <h2 id="l-list-h">{logos.length} {logos.length === 1 ? "escola" : "escolas"}</h2>
           <ul className="bo-list">
             {logos.map((l, i) => (
               <li key={l.id} className={l.visible ? "" : "off"} style={vtName("logo", l.id)}>
@@ -642,7 +648,6 @@ export default function Backoffice() {
           <span className="bo-tagname">Back-office</span>
         </div>
         <nav aria-label="Áreas do site">
-          <p className="bo-side-title">Conteúdo do site</p>
           {NAV.map((n) => {
             const changed = n.keys.some((k) => JSON.stringify(draft[k]) !== JSON.stringify(saved[k]));
             return (
@@ -663,7 +668,7 @@ export default function Backoffice() {
               <path d="M4 5v5h5" />
               <path d="M4.6 10A8 8 0 1 1 4 14" />
             </svg>{" "}
-            <span className="bo-nav-l">Restaurar conteúdo padrão</span>
+            <span className="bo-nav-l">Restaurar padrão</span>
           </button>
           <button type="button" className="bo-nav" onClick={toggleMenu}>
             <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -678,23 +683,17 @@ export default function Backoffice() {
 
       <div className="bo-main">
         <header className="bo-top">
-          <div>
-            <p className="bo-crumb">Nova LP iônica / Back-office</p>
-            <h1>{current.label}</h1>
-          </div>
+          <h1>{current.label}</h1>
           <div className="bo-top-actions">
-            <a className="btn out" href={SITE_URL + current.anchor} target="_blank" rel="noopener">
-              <Icon name="external" /> Ver site
-            </a>
-            <span className="bo-user" title={user}>
-              <span className="bo-avatar" aria-hidden="true">
-                {user.slice(0, 1).toUpperCase()}
-              </span>
-              <span className="bo-user-mail">{user}</span>
+            <span className="bo-user-mail" title={user}>
+              {user}
             </span>
             <button type="button" className="bo-logout" onClick={logout}>
               Sair
             </button>
+            <a className="btn out" href={SITE_URL + current.anchor} target="_blank" rel="noopener">
+              Ver no site <Icon name="external" />
+            </a>
           </div>
         </header>
 
