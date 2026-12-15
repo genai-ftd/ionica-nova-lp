@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { flushSync } from "react-dom";
 import { Button, Icon, IonicaLogo, IonsSpriteDefs } from "@/components/ions/primitives";
 import {
   type Cms,
@@ -7,6 +6,7 @@ import {
   type CmsNotice,
   type NoticeIcon,
   NOTICE_COLORS,
+  cmsProblems,
   contrastRatio,
   loadCms,
   noticeInk,
@@ -14,17 +14,31 @@ import {
   resetCms,
   saveCms,
 } from "@/cms";
+import { FaqEditor, QuoteEditor, StatEditor } from "./ContentEditors";
+import { Field, Switch, moveItem, vtName } from "./shared";
 
 const SITE_URL = import.meta.env.BASE_URL;
 const SESSION_KEY = "ionica-bo-session";
+const MENU_KEY = "ionica-bo-menu";
 
-type Page = "aviso" | "logos";
+type Page = "aviso" | "logos" | "depoimentos" | "numeros" | "faq";
+
+/** Só o conteúdo editável, sem a data e o autor da publicação */
+const contentOf = ({ updatedAt: _a, updatedBy: _b, ...content }: Cms) => content;
 
 function readSession(): string | null {
   try {
     return sessionStorage.getItem(SESSION_KEY);
   } catch {
     return null;
+  }
+}
+
+function readMini(): boolean {
+  try {
+    return localStorage.getItem(MENU_KEY) === "mini";
+  } catch {
+    return false;
   }
 }
 
@@ -46,7 +60,7 @@ function Login({ onLogin }: { onLogin: (email: string) => void }) {
       <form className="bo-login-card" onSubmit={submit}>
         <IonicaLogo className="bo-login-logo" />
         <h1>Back-office da nova LP</h1>
-        <p className="bo-muted">Entre para editar o aviso do topo e os logos das escolas do site.</p>
+        <p className="bo-muted">Entre para editar o conteúdo do site.</p>
 
         <div className="field">
           <label htmlFor="bo-email">E-mail</label>
@@ -68,68 +82,6 @@ function Login({ onLogin }: { onLogin: (email: string) => void }) {
 }
 
 /* --------------------------------------------------------------- Shared */
-
-function Switch({
-  id,
-  checked,
-  onChange,
-  label,
-  hint,
-}: {
-  id: string;
-  checked: boolean;
-  onChange: (v: boolean) => void;
-  label: string;
-  hint?: string;
-}) {
-  return (
-    <div className="bo-switch-row">
-      <div>
-        <label htmlFor={id} className="bo-label">
-          {label}
-        </label>
-        {hint && <p className="bo-hint">{hint}</p>}
-      </div>
-      <button
-        id={id}
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        className={`bo-switch${checked ? " on" : ""}`}
-        onClick={() => onChange(!checked)}
-      >
-        <span />
-      </button>
-    </div>
-  );
-}
-
-function Field({
-  id,
-  label,
-  hint,
-  children,
-  counter,
-}: {
-  id: string;
-  label: string;
-  hint?: string;
-  children: React.ReactNode;
-  counter?: string;
-}) {
-  return (
-    <div className="bo-field">
-      <div className="bo-field-top">
-        <label htmlFor={id} className="bo-label">
-          {label}
-        </label>
-        {counter && <span className="bo-count">{counter}</span>}
-      </div>
-      {children}
-      {hint && <p className="bo-hint">{hint}</p>}
-    </div>
-  );
-}
 
 function NoticePreview({ notice, narrow = false }: { notice: CmsNotice; narrow?: boolean }) {
   const ink = noticeInk(notice.bg);
@@ -439,19 +391,7 @@ function LogoEditor({ logos, setLogos }: { logos: CmsLogo[]; setLogos: (l: CmsLo
     setError("");
   };
 
-  const move = (i: number, d: -1 | 1) => {
-    const j = i + d;
-    if (j < 0 || j >= logos.length) return;
-    const next = [...logos];
-    [next[i], next[j]] = [next[j], next[i]];
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced || !document.startViewTransition) {
-      setLogos(next);
-      return;
-    }
-    // Anima a troca de posição: cada linha tem um view-transition-name próprio
-    document.startViewTransition(() => flushSync(() => setLogos(next)));
-  };
+  const move = (i: number, d: -1 | 1) => moveItem(logos, i, d, setLogos);
   const update = (i: number, patch: Partial<CmsLogo>) => setLogos(logos.map((l, k) => (k === i ? { ...l, ...patch } : l)));
   const remove = (i: number) => {
     if (window.confirm(`Remover o logo de ${logos[i].name}? Ele sai do site quando você publicar.`)) {
@@ -532,7 +472,7 @@ function LogoEditor({ logos, setLogos }: { logos: CmsLogo[]; setLogos: (l: CmsLo
           <h2 id="l-list-h">Escolas cadastradas ({logos.length})</h2>
           <ul className="bo-list">
             {logos.map((l, i) => (
-              <li key={l.id} className={l.visible ? "" : "off"} style={{ viewTransitionName: `bo-logo-${l.id.replace(/[^a-zA-Z0-9_-]/g, "")}` }}>
+              <li key={l.id} className={l.visible ? "" : "off"} style={vtName("logo", l.id)}>
                 <span className="bo-list-img">
                   <img src={l.src} alt="" />
                 </span>
@@ -562,20 +502,36 @@ function LogoEditor({ logos, setLogos }: { logos: CmsLogo[]; setLogos: (l: CmsLo
 
 /* ----------------------------------------------------------------- Shell */
 
-const NAV: { id: Page | string; label: string; icon: string; soon?: boolean }[] = [
-  { id: "aviso", label: "Aviso do topo", icon: "bullhorn" },
-  { id: "logos", label: "Logos das escolas", icon: "school" },
-  { id: "depoimentos", label: "Depoimentos", icon: "comments", soon: true },
-  { id: "numeros", label: "Números", icon: "chart-line", soon: true },
-  { id: "faq", label: "FAQ", icon: "message", soon: true },
+const NAV: { id: Page; label: string; icon: string; anchor: string; keys: (keyof Cms)[] }[] = [
+  { id: "aviso", label: "Aviso do topo", icon: "bullhorn", anchor: "", keys: ["notice"] },
+  { id: "logos", label: "Logos das escolas", icon: "school", anchor: "#numeros", keys: ["logos"] },
+  { id: "depoimentos", label: "Depoimentos", icon: "comments", anchor: "#depoimentos", keys: ["quotes"] },
+  { id: "numeros", label: "Números", icon: "chart-line", anchor: "#numeros", keys: ["stats", "statsSource"] },
+  { id: "faq", label: "Perguntas frequentes", icon: "message", anchor: "#faq", keys: ["faqs"] },
 ];
 
 export default function Backoffice() {
   const [user, setUser] = useState<string | null>(readSession);
-  const [page, setPage] = useState<Page>(() => (location.hash === "#logos" ? "logos" : "aviso"));
+  const [page, setPage] = useState<Page>(() => NAV.find((n) => `#${n.id}` === location.hash)?.id ?? "aviso");
+  const [mini, setMini] = useState(readMini);
+  const toggleMenu = () => {
+    setMini(!mini);
+    try {
+      localStorage.setItem(MENU_KEY, mini ? "full" : "mini");
+    } catch {
+      /* sem armazenamento: vale só até recarregar */
+    }
+  };
   const [saved, setSaved] = useState<Cms>(loadCms);
   const [draft, setDraft] = useState<Cms>(saved);
   const [toast, setToast] = useState("");
+  const [toastBad, setToastBad] = useState(false);
+  // Item que impediu a publicação: o editor abre e foca o campo que falta
+  const [focusItem, setFocusItem] = useState<{ id: string; n: number } | null>(null);
+  const notify = (text: string, bad = false) => {
+    setToastBad(bad);
+    setToast(text);
+  };
   // Mantém o texto durante o fade de saída (0.2s) para a pílula não sumir vazia
   const [toastShown, setToastShown] = useState("");
   useEffect(() => {
@@ -587,8 +543,13 @@ export default function Backoffice() {
     return () => window.clearTimeout(t);
   }, [toast]);
 
+  // No celular o menu rola de lado: mantém a área atual à vista
+  useEffect(() => {
+    document.querySelector(".bo-nav.on")?.scrollIntoView({ inline: "center", block: "nearest", behavior: "instant" });
+  }, [page, user]);
+
   const dirty = useMemo(
-    () => JSON.stringify({ n: draft.notice, l: draft.logos }) !== JSON.stringify({ n: saved.notice, l: saved.logos }),
+    () => JSON.stringify(contentOf(draft)) !== JSON.stringify(contentOf(saved)),
     [draft, saved],
   );
 
@@ -627,28 +588,40 @@ export default function Backoffice() {
 
   const go = (p: Page) => {
     setPage(p);
-    history.replaceState(null, "", p === "logos" ? "#logos" : "#aviso");
+    setFocusItem(null);
+    history.replaceState(null, "", `#${p}`);
+    window.scrollTo(0, 0);
   };
 
   const publish = () => {
+    const [problem] = cmsProblems(draft);
+    if (problem) {
+      if (problem.page !== page) go(problem.page);
+      setFocusItem({ id: problem.id, n: Date.now() });
+      notify(problem.message, true);
+      return;
+    }
+    setFocusItem(null);
     const next: Cms = { ...draft, updatedAt: new Date().toISOString(), updatedBy: user };
     if (!saveCms(next)) {
-      setToast("Não deu para salvar: o navegador recusou o armazenamento. Tente logos menores.");
+      notify("Não deu para salvar: o navegador ficou sem espaço. Use logos e fotos menores.", true);
       return;
     }
     setSaved(next);
     setDraft(next);
-    setToast("Publicado. Abra o site para ver a mudança.");
+    notify("Publicado. Abra o site para ver a mudança.");
   };
 
   const restore = () => {
-    if (!window.confirm("Voltar o aviso e os logos ao conteúdo padrão?")) return;
+    if (!window.confirm("Voltar todo o site ao conteúdo padrão? As edições publicadas em todas as áreas serão perdidas.")) return;
     resetCms();
     const fresh = loadCms();
     setSaved(fresh);
     setDraft(fresh);
-    setToast("Conteúdo padrão restaurado no site.");
+    notify("Conteúdo padrão restaurado no site.");
   };
+
+  const current = NAV.find((n) => n.id === page)!;
 
   if (!user) {
     return (
@@ -660,40 +633,57 @@ export default function Backoffice() {
   }
 
   return (
-    <div className="bo">
+    <div className={`bo${mini ? " mini" : ""}`}>
       <IonsSpriteDefs />
       <aside className="bo-side">
         <div className="bo-brand">
-          <IonicaLogo decorative />
-          <span>Back-office</span>
+          <IonicaLogo decorative className="bo-logo" />
+          <img className="bo-symbol" src={`${import.meta.env.BASE_URL}assets/68622.svg`} alt="" width={30} height={28} />
+          <span className="bo-tagname">Back-office</span>
         </div>
         <nav aria-label="Áreas do site">
           <p className="bo-side-title">Conteúdo do site</p>
-          {NAV.map((n) =>
-            n.soon ? (
-              <span key={n.id} className="bo-nav soon" aria-disabled="true">
-                <Icon name={n.icon} /> {n.label} <em>Em breve</em>
-              </span>
-            ) : (
-              <button key={n.id} type="button" className={`bo-nav${page === n.id ? " on" : ""}`} aria-current={page === n.id ? "page" : undefined} onClick={() => go(n.id as Page)}>
-                <Icon name={n.icon} /> {n.label}
+          {NAV.map((n) => {
+            const changed = n.keys.some((k) => JSON.stringify(draft[k]) !== JSON.stringify(saved[k]));
+            return (
+              <button key={n.id} type="button" className={`bo-nav${page === n.id ? " on" : ""}`} aria-current={page === n.id ? "page" : undefined} onClick={() => go(n.id)}>
+                <Icon name={n.icon} /> <span className="bo-nav-l">{n.label}</span>
+                {changed && (
+                  <span className="bo-dot warn" title="Alterações não publicadas">
+                    <span className="sr">(alterações não publicadas)</span>
+                  </span>
+                )}
               </button>
-            ),
-          )}
+            );
+          })}
         </nav>
-        <button type="button" className="bo-restore" onClick={restore}>
-          Restaurar conteúdo padrão
-        </button>
+        <div className="bo-side-foot">
+          <button type="button" className="bo-nav" onClick={restore}>
+            <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 5v5h5" />
+              <path d="M4.6 10A8 8 0 1 1 4 14" />
+            </svg>{" "}
+            <span className="bo-nav-l">Restaurar conteúdo padrão</span>
+          </button>
+          <button type="button" className="bo-nav" onClick={toggleMenu}>
+            <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+              <path d="M9.5 4.5v15" />
+              <path d={mini ? "M13.5 9.5 16 12l-2.5 2.5" : "M16 9.5 13.5 12l2.5 2.5"} />
+            </svg>{" "}
+            <span className="bo-nav-l">{mini ? "Expandir menu" : "Recolher menu"}</span>
+          </button>
+        </div>
       </aside>
 
       <div className="bo-main">
         <header className="bo-top">
           <div>
             <p className="bo-crumb">Nova LP iônica / Back-office</p>
-            <h1>{page === "aviso" ? "Aviso do topo" : "Logos das escolas"}</h1>
+            <h1>{current.label}</h1>
           </div>
           <div className="bo-top-actions">
-            <a className="btn out" href={SITE_URL} target="_blank" rel="noopener">
+            <a className="btn out" href={SITE_URL + current.anchor} target="_blank" rel="noopener">
               <Icon name="external" /> Ver site
             </a>
             <span className="bo-user" title={user}>
@@ -709,11 +699,19 @@ export default function Backoffice() {
         </header>
 
         <main className="bo-content">
-          {page === "aviso" ? (
-            <NoticeEditor draft={draft.notice} setDraft={(n) => setDraft({ ...draft, notice: n })} />
-          ) : (
-            <LogoEditor logos={draft.logos} setLogos={(l) => setDraft({ ...draft, logos: l })} />
+          {page === "aviso" && <NoticeEditor draft={draft.notice} setDraft={(n) => setDraft((d) => ({ ...d, notice: n }))} />}
+          {page === "logos" && <LogoEditor logos={draft.logos} setLogos={(l) => setDraft((d) => ({ ...d, logos: l }))} />}
+          {page === "depoimentos" && <QuoteEditor quotes={draft.quotes} setQuotes={(q) => setDraft((d) => ({ ...d, quotes: q }))} focusItem={focusItem} />}
+          {page === "numeros" && (
+            <StatEditor
+              stats={draft.stats}
+              setStats={(v) => setDraft((d) => ({ ...d, stats: v }))}
+              source={draft.statsSource}
+              setSource={(v) => setDraft((d) => ({ ...d, statsSource: v }))}
+              focusItem={focusItem}
+            />
           )}
+          {page === "faq" && <FaqEditor faqs={draft.faqs} setFaqs={(f) => setDraft((d) => ({ ...d, faqs: f }))} focusItem={focusItem} />}
         </main>
 
         <PublishBar dirty={dirty} saved={saved} onPublish={publish} onDiscard={() => setDraft(saved)} />
@@ -722,7 +720,7 @@ export default function Backoffice() {
       <div className={`bo-toast${toast ? " show" : ""}`} role="status" aria-live="polite">
         {toastShown && (
           <>
-            <Icon name="circle-check" /> {toastShown}
+            <Icon name={toastBad ? "circle-info" : "circle-check"} /> {toastShown}
           </>
         )}
       </div>

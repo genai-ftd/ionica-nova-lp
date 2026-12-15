@@ -4,6 +4,7 @@ export const IMG = {
   "av2": `${import.meta.env.BASE_URL}images/av2.jpg`,
   "av3": `${import.meta.env.BASE_URL}images/av3.jpg`,
   "astronauta": `${import.meta.env.BASE_URL}images/astronauta.webp`,
+  "astronautaFlutuando": `${import.meta.env.BASE_URL}images/astronauta_hero.webp`,
   "cena_estudante": `${import.meta.env.BASE_URL}images/cena_estudante.webp`,
   "cena_gestor": `${import.meta.env.BASE_URL}images/cena_gestor.webp`,
   "foguete": `${import.meta.env.BASE_URL}images/foguete.webp`,

@@ -604,11 +604,13 @@ export function ModalShell({
   );
 }
 
-export function StoreBadges() {
+/** `light`: selo branco com texto preto, para fundos escuros como o do rodapé. */
+export function StoreBadges({ light = false }: { light?: boolean }) {
+  const badge = `store${light ? " light" : ""}`;
   return (
     <div className="btns">
       <LinkAction
-        className="store"
+        className={badge}
         href="https://apps.apple.com/br/app/i%C3%B4nica/id1672040386"
         external
       >
@@ -619,7 +621,7 @@ export function StoreBadges() {
         </span>
       </LinkAction>
       <LinkAction
-        className="store"
+        className={badge}
         href="https://play.google.com/store/apps/details?id=br.com.ionicaftd"
         external
       >

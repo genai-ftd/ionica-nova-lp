@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { IMG, ImageKey } from "@/data/images";
 import { Icon, InteractiveTrigger, IonicaLogo, SparkIcon, SvIcon } from "@/components/ions/primitives";
 import AppHomeScreen, { AppTheme } from "@/components/AppHomeScreen";
@@ -47,16 +47,22 @@ function avgOf(d: ReadonlyArray<readonly [number, number]>): number {
   return Math.round(d.reduce((s, x) => s + x[1], 0) / d.length);
 }
 
-function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(mq.matches);
-    const onChange = () => setReduced(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-  return reduced;
+/** No celular as demonstrações ficam paradas: menos trabalho para o aparelho durante o carregamento. */
+const STILL_QUERY = "(prefers-reduced-motion: reduce), (max-width: 699px)";
+
+function subscribeStill(onChange: () => void) {
+  const mq = window.matchMedia(STILL_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+/** O HTML gerado no build sai parado; no navegador vale a tela de quem abriu. */
+function useStillDemo(): boolean {
+  return useSyncExternalStore(
+    subscribeStill,
+    () => window.matchMedia(STILL_QUERY).matches,
+    () => true,
+  );
 }
 
 function DemoControls({
@@ -142,8 +148,9 @@ export function NotifSatellite({
 }
 
 /* ---------- Hero: Card de Indicadores Interativo + Donut + Chips + Astronauta 3D ---------- */
-export function HeroIndicatorsStage() {
-  const reduced = useReducedMotion();
+/** `schools`: número de escolas vindo do back-office, para o topo não divergir da faixa de números. */
+export function HeroIndicatorsStage({ schools = "+10 mil" }: { schools?: string }) {
+  const reduced = useStillDemo();
   const [periodIdx, setPeriodIdx] = useState(1);
   const [displayRows, setDisplayRows] = useState<Array<[number, number]>>(() =>
     RELD[1].map(([n, p]) => [n, p]),
@@ -308,6 +315,14 @@ export function HeroIndicatorsStage() {
       >
         <div ref={stageRef} className="stage has-cw">
           <div className="cw">
+            {/* Camada do meio: a mão cobre só o canto vazio do painel; o índice e as etiquetas passam na frente */}
+            <span className={`astro${paused ? " still" : ""}`} aria-hidden="true">
+              {/* No celular a ilustração não aparece, então também não é baixada */}
+              <picture>
+                <source media="(max-width: 699px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+                <img src={IMG.astronautaFlutuando} alt="" width={1024} height={640} />
+              </picture>
+            </span>
             <div
               className="comp w-330"
               role="group"
@@ -319,6 +334,7 @@ export function HeroIndicatorsStage() {
               </div>
               <div
                 className="m-seg"
+                data-unmeasured={indStyle.w === "0px" || undefined}
                 style={{ "--ind-w": indStyle.w, "--ind-x": indStyle.x } as React.CSSProperties}
               >
                 {PER.map((label, i) => (
@@ -392,6 +408,27 @@ export function HeroIndicatorsStage() {
                 <b>{displayAvg}%</b>
               </div>
             </div>
+
+            <ul className="hcs" aria-label="A iônica em números">
+              <li className="sat chip-pill hc hc1">
+                <Icon name="circle-check" />
+                <span>
+                  <b>{schools}</b> escolas
+                </span>
+              </li>
+              <li className="sat chip-pill hc hc2">
+                <Icon name="circle-check" />
+                <span>
+                  <b>+14 mil</b> livros digitais
+                </span>
+              </li>
+              <li className="sat chip-pill hc hc3">
+                <Icon name="circle-check" />
+                <span>
+                  <b>Infantil ao Médio</b> toda a Educação Básica
+                </span>
+              </li>
+            </ul>
           </div>
 
           <AnimatedCursor active={cursorActive} pressing={cursorPress} pos={cursorPos} />
@@ -404,29 +441,6 @@ export function HeroIndicatorsStage() {
             }}
           />
         </div>
-
-        <img className="c3d astro" src={IMG.astronauta} alt="" />
-
-        <ul className="hcs" aria-label="A iônica em números">
-          <li className="sat chip-pill hc hc1">
-            <Icon name="circle-check" />
-            <span>
-              <b>+10 mil</b> escolas
-            </span>
-          </li>
-          <li className="sat chip-pill hc hc2">
-            <Icon name="circle-check" />
-            <span>
-              <b>+14 mil</b> livros digitais
-            </span>
-          </li>
-          <li className="sat chip-pill hc hc3">
-            <Icon name="circle-check" />
-            <span>
-              <b>Infantil ao Médio</b> toda a Educação Básica
-            </span>
-          </li>
-        </ul>
       </div>
     </div>
   );
@@ -537,19 +551,19 @@ export function ProfileScene({ index }: { index: number }) {
   return (
     <div className={`pf-art photo ph-${cfg.k}`}>
       <div className="ph">
-        <img className="bg" src={cfg.bg} alt="" />
+        <img className="bg" src={cfg.bg} alt="" loading="lazy" />
       </div>
       <div className="ph cut" aria-hidden="true">
-        <img className="ct" src={cfg.cut} alt="" />
+        <img className="ct" src={cfg.cut} alt="" loading="lazy" />
       </div>
       {renderSatellites()}
     </div>
   );
 }
 
-/* ---------- Veja a plataforma por dentro (6 recortes) ---------- */
+/* ---------- Veja a plataforma por dentro (5 recortes) ---------- */
 function ActivityDemoStage() {
-  const reduced = useReducedMotion();
+  const reduced = useStillDemo();
   const [questions, setQuestions] = useState<Array<{ code: string; text: string; isNew?: boolean }>>([
     {
       code: "EF06MA07",
@@ -946,7 +960,7 @@ const QIA_SETS: ReadonlyArray<ReadonlyArray<string>> = [
 ];
 
 function BuscaInteligenteDemo() {
-  const reduced = useReducedMotion();
+  const reduced = useStillDemo();
   const [showQuery, setShowQuery] = useState(true);
   const [showAns, setShowAns] = useState(true);
   const [streamText, setStreamText] = useState(FULL_BUSCA_ANSWER);
@@ -1067,11 +1081,16 @@ function BuscaInteligenteDemo() {
   );
 }
 
+const HEART_SHAPE =
+  "M4.67152 2.91724C5.32274 2.73126 6.0057 2.68017 6.67738 2.76685C7.34922 2.85361 7.99699 3.07575 8.57973 3.42114C9.13036 3.74752 9.61091 4.17837 9.99867 4.68677C10.1313 4.51242 10.2769 4.34464 10.4362 4.18579H10.4371C11.3639 3.27092 12.6124 2.75497 13.9147 2.74927C15.2172 2.74368 16.4702 3.24935 17.4049 4.15649C18.3395 5.06361 18.8822 6.30077 18.9157 7.60278C18.9489 8.90467 18.4704 10.1686 17.5836 11.1223L17.5817 11.1243L11.0905 17.6204C10.9474 17.7634 10.7764 17.8769 10.5895 17.9543C10.4027 18.0316 10.2018 18.0715 9.99965 18.0715C9.79739 18.0715 9.59667 18.0318 9.40981 17.9543C9.22294 17.8769 9.05286 17.7634 8.90981 17.6204L2.41469 11.1252C2.39651 11.1064 2.37943 11.086 2.36293 11.0657C1.90622 10.5658 1.55553 9.97784 1.33363 9.33813C1.11179 8.69834 1.02274 8.01937 1.07191 7.34399C1.12117 6.66866 1.30852 6.01026 1.62074 5.40942C1.93307 4.8086 2.36488 4.27726 2.8893 3.84888C3.41376 3.4206 4.02048 3.10329 4.67152 2.91724Z";
+
 function QuestoesInteligentesDemo() {
-  const reduced = useReducedMotion();
+  const reduced = useStillDemo();
   const [genRound, setGenRound] = useState(1);
   const [loading, setLoading] = useState(false);
   const [selected, setSelected] = useState<Record<number, boolean>>({});
+  // Pelo enunciado, não pela posição: o favorito continua na questão depois de gerar outras
+  const [favs, setFavs] = useState<Record<string, boolean>>({});
   const [paused, setPaused] = useState(false);
   const [userStopped, setUserStopped] = useState(false);
   const [cursorActive, setCursorActive] = useState(false);
@@ -1080,7 +1099,8 @@ function QuestoesInteligentesDemo() {
 
   const stageRef = useRef<HTMLDivElement>(null);
   const genBtnRef = useRef<HTMLButtonElement>(null);
-  const firstSelRef = useRef<HTMLButtonElement>(null);
+  const firstSelRef = useRef<HTMLLabelElement>(null);
+  const favRef = useRef<HTMLButtonElement>(null);
 
   const triggerGenerate = useCallback(() => {
     setLoading(true);
@@ -1132,7 +1152,10 @@ function QuestoesInteligentesDemo() {
         await moveAndClick(firstSelRef.current, () =>
           setSelected((prev) => ({ ...prev, 0: !prev[0] })),
         );
-        await sleep(2600);
+        await sleep(700);
+        if (cancelled) break;
+        await moveAndClick(favRef.current, () => favRef.current?.click());
+        await sleep(2400);
       }
     })();
 
@@ -1192,21 +1215,38 @@ function QuestoesInteligentesDemo() {
             ) : (
               items.map((text, idx) => (
                 <div key={text} className="q-c">
-                  <SvIcon name="heart" />
+                  <InteractiveTrigger
+                    buttonRef={idx === 1 ? favRef : undefined}
+                    className="q-fav"
+                    ariaPressed={!!favs[text]}
+                    ariaLabel={`Favoritar questão ${idx + 1}`}
+                    onClick={() => {
+                      stopAuto();
+                      setFavs((prev) => ({ ...prev, [text]: !prev[text] }));
+                    }}
+                  >
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <path d={HEART_SHAPE} />
+                    </svg>
+                  </InteractiveTrigger>
                   <span className="b-tags">
                     <i className="gr">Inteligência Artificial</i>
                   </span>
-                  <InteractiveTrigger
-                    buttonRef={idx === 0 ? firstSelRef : undefined}
-                    className="q-sel"
-                    ariaPressed={!!selected[idx]}
-                    onClick={() => {
-                      stopAuto();
-                      setSelected((prev) => ({ ...prev, [idx]: !prev[idx] }));
-                    }}
-                  >
-                    <Icon name="check" /> Selecionar
-                  </InteractiveTrigger>
+                  <label ref={idx === 0 ? firstSelRef : undefined} className="q-sel">
+                    <input
+                      type="checkbox"
+                      checked={!!selected[idx]}
+                      aria-label={`Selecionar questão ${idx + 1}`}
+                      onChange={() => {
+                        stopAuto();
+                        setSelected((prev) => ({ ...prev, [idx]: !prev[idx] }));
+                      }}
+                    />
+                    <i aria-hidden="true">
+                      <Icon name="check" />
+                    </i>
+                    Selecionar
+                  </label>
                   <p>{text}</p>
                 </div>
               ))
@@ -1227,9 +1267,25 @@ function QuestoesInteligentesDemo() {
   );
 }
 
+const PLAN_STEPS = [
+  ["Preparar", "Ano, componente e duração das aulas"],
+  ["Definir", "Tema e habilidades da BNCC"],
+  ["Adaptar", "Inclusão e recursos"],
+] as const;
+
+const PLAN_PROFILE = "Estudantes com dificuldade de concentração";
+
+const PLAN_RESULT = [
+  ["comments", "Tema e conteúdo da aula", "Reconhecer frações equivalentes e usar a reta numérica para comparar quantidades."],
+  ["clock", "Duração estimada", "2 aulas (100 minutos no total)"],
+  ["list-check", "Conteúdo programático", "Atividades curtas, com pausas e apoio visual em cada etapa."],
+] as const;
+
+/** Três passos (Preparar, Definir, Adaptar) e, ao criar, o plano pronto para o professor revisar. */
 function PlanoAulaIADemo() {
-  const reduced = useReducedMotion();
-  const [adapted, setAdapted] = useState(true);
+  const reduced = useStillDemo();
+  const [adapted, setAdapted] = useState(false);
+  const [phase, setPhase] = useState<"form" | "creating" | "result">("form");
   const [paused, setPaused] = useState(false);
   const [userStopped, setUserStopped] = useState(false);
   const [cursorActive, setCursorActive] = useState(false);
@@ -1238,6 +1294,23 @@ function PlanoAulaIADemo() {
 
   const stageRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const createRef = useRef<HTMLButtonElement>(null);
+  const backRef = useRef<HTMLButtonElement>(null);
+  const focusResult = useRef(false);
+
+  const showResult = phase === "result";
+
+  useEffect(() => {
+    if (phase !== "creating") return;
+    const t = setTimeout(() => setPhase("result"), reduced ? 0 : 1200);
+    return () => clearTimeout(t);
+  }, [phase, reduced]);
+
+  // Quem criou o plano pelo teclado continua no plano, não perde o foco
+  useEffect(() => {
+    if (showResult && focusResult.current) backRef.current?.focus({ preventScroll: true });
+    focusResult.current = false;
+  }, [showResult]);
 
   useEffect(() => {
     if (reduced || userStopped || paused) {
@@ -1247,10 +1320,9 @@ function PlanoAulaIADemo() {
     let cancelled = false;
     const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-    const clickToggle = async () => {
+    const click = async (el: HTMLElement | null, action: () => void) => {
       const st = stageRef.current;
-      const el = toggleRef.current;
-      if (!st || !el) return;
+      if (!st || !el || cancelled) return;
       const a = st.getBoundingClientRect();
       const b = el.getBoundingClientRect();
       setCursorPos({
@@ -1264,24 +1336,27 @@ function PlanoAulaIADemo() {
       await sleep(130);
       if (cancelled) return;
       setCursorPress(false);
-      setAdapted((v) => !v);
+      action();
       await sleep(150);
     };
 
     (async () => {
       while (!cancelled) {
-        await sleep(3200);
-        if (cancelled) break;
-        await clickToggle();
+        setPhase("form");
+        setAdapted(false);
+        await sleep(1800);
+        await click(toggleRef.current, () => setAdapted(true));
         await sleep(1100);
+        await click(createRef.current, () => setPhase("creating"));
         if (cancelled) break;
-        await clickToggle();
-        await sleep(900);
+        setCursorActive(false);
+        await sleep(6200);
       }
     })();
 
     return () => {
       cancelled = true;
+      setCursorPress(false);
     };
   }, [reduced, userStopped, paused]);
 
@@ -1300,44 +1375,104 @@ function PlanoAulaIADemo() {
       }}
     >
       <div ref={stageRef} className="stage">
-        <div
-          className="comp w-310"
-          role="group"
-          aria-label="Demonstração interativa: Adaptar para diferentes perfis"
-        >
-          <b className="pl-t">Adaptar</b>
-          <div className="pl-row">
-            <span>
-              <Icon name="user-shield" />
-              <span>
-                <b>Adaptar para diferentes perfis</b>
-                <small>Ative para selecionar ou criar um perfil de aprendizagem</small>
-              </span>
-            </span>
-            <InteractiveTrigger
-              buttonRef={toggleRef}
-              className={`tog${adapted ? " on" : ""}`}
-              ariaPressed={adapted}
-              ariaLabel="Adaptar para diferentes perfis"
-              onClick={() => {
-                stopAuto();
-                setAdapted((v) => !v);
-              }}
-            >
-              <span className="sr">Alternar adaptação</span>
-            </InteractiveTrigger>
+        <div className="comp w-390 pl" role="group" aria-label="Demonstração interativa: Plano de Aula com IA">
+          {/* As duas telas ocupam a mesma célula: a altura não muda quando o plano aparece */}
+          <div className="pl-view" inert={showResult} data-off={showResult || undefined}>
+            <div className="c-h">
+              <b>Criar plano de aula</b>
+              <InteractiveTrigger
+                buttonRef={createRef}
+                className="q-ai"
+                busy={phase === "creating"}
+                onClick={() => {
+                  stopAuto();
+                  if (phase !== "form") return;
+                  focusResult.current = true;
+                  setPhase("creating");
+                }}
+              >
+                {phase === "creating" ? "Criando plano…" : "Criar plano"} <SparkIcon />
+              </InteractiveTrigger>
+            </div>
+            <div className="pl-grid">
+              <ol className="pl-steps">
+                {PLAN_STEPS.map(([title, desc], i) => (
+                  <li key={title} className={i === 2 ? "on" : "ok"}>
+                    <i aria-hidden="true">{i === 2 ? 3 : <Icon name="check" />}</i>
+                    <span>
+                      <b>{title}</b>
+                      <small>{desc}</small>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <div className="pl-f">
+                <b className="pl-t">Adaptar</b>
+                <div className="pl-row">
+                  <span>
+                    <Icon name="user-shield" />
+                    <span>
+                      <b>Adaptar para diferentes perfis</b>
+                      <small>Ative para selecionar ou criar um perfil</small>
+                    </span>
+                  </span>
+                  <InteractiveTrigger
+                    buttonRef={toggleRef}
+                    className={`tog${adapted ? " on" : ""}`}
+                    ariaPressed={adapted}
+                    ariaLabel="Adaptar para diferentes perfis"
+                    onClick={() => {
+                      stopAuto();
+                      setAdapted((v) => !v);
+                    }}
+                  >
+                    <span className="sr">Alternar adaptação</span>
+                  </InteractiveTrigger>
+                </div>
+                <small className="pl-l">Perfil de aprendizagem</small>
+                <div className="pl-sel">
+                  {adapted ? <span className="m-chip pu">{PLAN_PROFILE}</span> : <span>Selecione</span>}
+                </div>
+                <div className="pl-row">
+                  <span>
+                    <Icon name="layer" />
+                    <b>Recursos (opcional)</b>
+                  </span>
+                  <small>1 de 1 selecionado</small>
+                </div>
+              </div>
+            </div>
           </div>
-          <small className="pl-l">Perfil de aprendizagem</small>
-          <div className="pl-sel">
-            {adapted ? (
-              <span className="m-chip pu">Estudantes com dificuldade de concentração</span>
-            ) : (
-              <span>Selecione</span>
-            )}
+
+          <div className="pl-view pl-res" inert={!showResult} data-off={!showResult || undefined}>
+            <div className="c-h">
+              <b>Frações equivalentes</b>
+              <InteractiveTrigger
+                buttonRef={backRef}
+                className="pl-back"
+                onClick={() => {
+                  stopAuto();
+                  setPhase("form");
+                }}
+              >
+                <Icon name="arrow-left" /> Criar outro
+              </InteractiveTrigger>
+            </div>
+            <div className="pl-chips">
+              <span className="m-chip">6º ano</span>
+              <span className="m-chip">Matemática</span>
+              {adapted && <span className="m-chip pu">{PLAN_PROFILE}</span>}
+            </div>
+            {PLAN_RESULT.map(([icon, title, desc], i) => (
+              <div key={title} className="pl-sec">
+                <b>
+                  <Icon name={icon} /> {title}
+                  {i === 2 && adapted && <em>Adaptado</em>}
+                </b>
+                <p>{desc}</p>
+              </div>
+            ))}
           </div>
-          <small className="lnk">
-            <Icon name="plus" /> Novo perfil
-          </small>
         </div>
         <AnimatedCursor active={cursorActive} pressing={cursorPress} pos={cursorPos} />
         <DemoControls
@@ -1453,7 +1588,7 @@ export function AppPhoneMockup() {
 export function OdometerValue({ text }: { text: string }) {
   const ref = useRef<HTMLElement>(null);
   const [rolled, setRolled] = useState(false);
-  const reduced = useReducedMotion();
+  const reduced = useStillDemo();
 
   useEffect(() => {
     if (reduced) return;

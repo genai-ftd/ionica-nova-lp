@@ -1,8 +1,10 @@
-import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
+import { build, defineConfig, type HtmlTagDescriptor, type IndexHtmlTransformContext, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 import siteConfiguration from './.figma/make/site.json'
 
@@ -38,6 +40,7 @@ react(),
       figmaReactRefreshBoundaryFallback(),
       figmaMakeKitPlugin({ storiesGlob: '/src/**/*.stories.{ts,tsx,js,jsx}' }),
       figmaLinkedPackageSourcemaps(),
+      prerender(),
     ],
     resolve: {
       alias: {
@@ -226,6 +229,78 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
         return {
           html: result,
           tags,
+        }
+      },
+    },
+  }
+}
+
+/**
+ * Põe o CSS dentro do index.html e tira dele o @import das fontes, que passa a carregar sem bloquear:
+ * a primeira tela depende só do próprio HTML. Os arquivos de origem continuam iguais.
+ */
+function inlineStyles(html: string, base: string, bundle: IndexHtmlTransformContext['bundle']): string {
+  const fontImport = /@import\s*(?:url\()?\s*["']?(https:\/\/fonts\.googleapis\.com\/[^"')]+)["']?\s*\)?\s*;/g
+  return html.replace(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g, (link, href: string) => {
+    const asset = bundle?.[href.slice(base.length)]
+    if (asset?.type !== 'asset') return link
+    const fonts: string[] = []
+    const css = String(asset.source).replace(fontImport, (_, url: string) => {
+      fonts.push(url.replace(/&/g, '&amp;'))
+      return ''
+    })
+    if (css.includes('</style')) return link
+    const fontLinks = fonts.map(
+      (url) =>
+        `<link rel="stylesheet" href="${url}" media="print" onload="this.media='all'">` +
+        `<noscript><link rel="stylesheet" href="${url}"></noscript>`,
+    )
+    return `${fontLinks.join('')}<style>${css}</style>`
+  })
+}
+
+/** Grava a LP já renderizada no index.html, para a primeira tela aparecer antes do JavaScript. */
+function prerender(): Plugin {
+  let base = '/'
+  return {
+    name: 'ionica-prerender',
+    apply: 'build',
+    configResolved(config) {
+      base = config.base
+    },
+    transformIndexHtml: {
+      order: 'post',
+      async handler(html, ctx) {
+        // O back-office não passa por aqui: é interno e depende do login
+        if (ctx.path !== '/index.html') return html
+        const slot = '<div id="root"></div>'
+        if (!html.includes(slot)) throw new Error('prerender: <div id="root"></div> não encontrado em index.html')
+        const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ionica-prerender-'))
+        try {
+          await build({
+            configFile: false,
+            root: __dirname,
+            base,
+            mode: 'production',
+            logLevel: 'error',
+            publicDir: false,
+            plugins: [react()],
+            resolve: { alias: { '@': path.resolve(__dirname, './src') } },
+            ssr: { noExternal: true },
+            build: {
+              ssr: path.resolve(__dirname, 'src/prerender.tsx'),
+              outDir,
+              emptyOutDir: true,
+              rollupOptions: { output: { entryFileNames: 'prerender.mjs' } },
+            },
+          })
+          const { render } = (await import(pathToFileURL(path.join(outDir, 'prerender.mjs')).href)) as {
+            render: () => string
+          }
+          const markup = render()
+          return inlineStyles(html, base, ctx.bundle).replace(slot, () => `<div id="root">${markup}</div>`)
+        } finally {
+          fs.rmSync(outDir, { recursive: true, force: true })
         }
       },
     },

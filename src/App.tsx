@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { IMG } from "@/data/images";
-import { noticeInk, noticeIsLive, useCms } from "@/cms";
+import { DEFAULT_CMS, MAX_STATS, noticeInk, noticeIsLive, useCms } from "@/cms";
+import { QuotesBlock, StatItem } from "@/components/CmsBlocks";
 import {
   Button,
   FaqAccordionItem,
@@ -24,7 +25,6 @@ import {
   HeroIndicatorsStage,
   IntelligenceStage,
   lvl,
-  OdometerValue,
   PlatformStage,
   ProfileScene,
 } from "@/components/ProductStage";
@@ -46,14 +46,6 @@ const LOGIN_OPTIONS = [
   ["family", "Sou da família"],
   ["student", "Sou estudante"],
 ] as const;
-
-const STATS_ITEMS = [
-  ["+10 mil", "escolas no Brasil"],
-  ["+1 milhão", "acessos por mês"],
-  ["+84 mil", "atividades realizadas"],
-  ["+52 mil", "aulas virtuais assistidas"],
-] as const;
-
 
 const PROFILES = [
   {
@@ -120,7 +112,7 @@ const PLATFORM_TABS = [
     checks: [
       "Aulas ao vivo ou gravadas",
       "Uma sala para cada turma",
-      "+52 mil aulas virtuais assistidas",
+      "{aulas} aulas virtuais assistidas",
     ],
   },
   {
@@ -130,7 +122,7 @@ const PLATFORM_TABS = [
     checks: [
       "Monte a atividade com o Banco de questões",
       "Crie questões ou gere com IA",
-      "+84 mil atividades realizadas",
+      "{atividades} atividades realizadas",
     ],
   },
   {
@@ -151,16 +143,6 @@ const PLATFORM_TABS = [
       "Agenda da turma",
       "Entregas dos estudantes",
       "Recados da escola no celular",
-    ],
-  },
-  {
-    key: "app",
-    title: "App",
-    shot: "app-tela",
-    checks: [
-      "Livros, atividades e notificações",
-      "Para estudantes e famílias",
-      "App Store e Google Play",
     ],
   },
 ] as const;
@@ -186,27 +168,6 @@ const IA_FEATURES = [
     icon: "lightbulb",
     audience: "Professores e gestores",
     desc: "Prepare, defina o tema e adapte o plano para os perfis de aprendizagem da turma.",
-  },
-] as const;
-
-const QUOTES = [
-  {
-    text: "Com os relatórios por turma, passamos a acompanhar as entregas toda semana.",
-    avatar: IMG.av3,
-    name: "Nome, gestora",
-    role: "Escola, cidade",
-  },
-  {
-    text: "Planejo a aula e aplico a atividade no mesmo lugar, sem trocar de plataforma.",
-    avatar: IMG.av2,
-    name: "Nome, professor",
-    role: "Escola",
-  },
-  {
-    text: "Vejo pelo celular quando sai uma atividade nova e quando ela é corrigida.",
-    avatar: IMG.av1,
-    name: "Nome, mãe",
-    role: "Escola",
   },
 ] as const;
 
@@ -254,13 +215,13 @@ const PARTNERS = [
   {
     key: "geppetto",
     name: "Geppetto",
-    src: `${import.meta.env.BASE_URL}assets/partners/geppetto.png`,
+    src: `${import.meta.env.BASE_URL}assets/partners/geppetto.webp`,
     desc: "Recursos digitais lúdicos para a Educação Infantil e os anos iniciais, integrados à iônica.",
   },
   {
     key: "pontue",
     name: "Pontue",
-    src: `${import.meta.env.BASE_URL}assets/partners/pontue.png`,
+    src: `${import.meta.env.BASE_URL}assets/partners/pontue.webp`,
     desc: "Plataforma de redação: o estudante escreve, envia e recebe correção detalhada para acompanhar a evolução.",
   },
   {
@@ -281,47 +242,20 @@ const HUB_POINTS = [
 /* as ligações saem do anel interno (raio 24), sem encostar no símbolo */
 const hubStart = (v: number) => 50 + ((v - 50) * 24) / 38;
 
-const FAQ_ITEMS = [
-  [
-    "Como a escola contrata a iônica?",
-    "O primeiro passo é a demonstração guiada. Nela, um consultor FTD conhece a escola e apresenta as condições de contratação.",
-  ],
-  [
-    "A iônica funciona sem o material impresso?",
-    "O acesso à iônica é para escolas que adotam o material didático ou o sistema de ensino da FTD. As opções de uso são apresentadas na demonstração.",
-  ],
-  [
-    "Quanto custa?",
-    "As condições variam de escola para escola. O consultor FTD apresenta a proposta na demonstração guiada.",
-  ],
-  [
-    "Quem tem acesso e com qual login?",
-    "Gestores, professores, estudantes e famílias, cada um com o próprio perfil. No primeiro acesso, a pessoa informa um código de ativação. Depois, também pode entrar com a conta Google ou Microsoft.",
-  ],
-  [
-    "Funciona no celular?",
-    "Sim. A iônica funciona no computador e tem app para celular e tablet, na App Store e no Google Play.",
-  ],
-  [
-    "Os livros digitais funcionam sem internet?",
-    "Sim. No app iônica, o estudante baixa os livros e lê sem conexão.",
-  ],
-  [
-    "Como os dados dos estudantes são protegidos?",
-    "Os dados são tratados conforme a LGPD, e cada pessoa entra com o próprio perfil: gestão, professor, estudante ou família.",
-  ],
-  [
-    "Como funciona o suporte?",
-    "A Central de Relacionamento atende pelo 0800 772 2300, de segunda a sexta, das 8h às 18h. A Central de ajuda reúne os tutoriais.",
-  ],
-] as const;
-
 export default function App() {
   const [noticeOpen, setNoticeOpen] = useState(true);
   const cms = useCms();
   const notice = cms.notice;
   const noticeShown = noticeOpen && noticeIsLive(notice);
   const schoolLogos = cms.logos.filter((l) => l.visible);
+  const quotes = cms.quotes.filter((q) => q.visible);
+  const stats = cms.stats.filter((s) => s.visible).slice(0, MAX_STATS);
+  const faqs = cms.faqs.filter((f) => f.visible);
+  // Números citados em outras seções ({aulas}, {atividades}) saem do mesmo lugar do back-office
+  const fillStats = (text: string) =>
+    text.replace(/\{(\w+)\}/g, (_, id) => [...cms.stats, ...DEFAULT_CMS.stats].find((s) => s.id === id)?.value ?? "");
+  // Sem perguntas visíveis a seção some, e o link "Ajuda" do menu some junto
+  const navLinks = NAV_LINKS.filter(([, href]) => href !== "#faq" || faqs.length > 0);
   // Repete os logos até encher a faixa (cada trilha precisa de ~10 itens para o loop não abrir buraco)
   const marqueeLogos = schoolLogos.length
     ? Array.from({ length: Math.max(1, Math.ceil(10 / schoolLogos.length)) }, () => schoolLogos).flat()
@@ -335,7 +269,7 @@ export default function App() {
   const [profileTab, setProfileTab] = useState(0);
   const [platformTab, setPlatformTab] = useState(0);
   const [iaTab, setIaTab] = useState(0);
-  const [openFaqs, setOpenFaqs] = useState<Record<number, boolean>>({});
+  const [openFaqs, setOpenFaqs] = useState<Record<string, boolean>>({});
 
   const [modal, setModal] = useState<ModalState>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -345,6 +279,18 @@ export default function App() {
   const closeDrawerBtnRef = useRef<HTMLButtonElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const heroCtaRef = useRef<HTMLButtonElement>(null);
+  // A órbita dos parceiros só gira enquanto está na tela
+  const hubRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = hubRef.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([entry]) => {
+      el.toggleAttribute("data-offscreen", !entry.isIntersecting);
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   const finalCtaRef = useRef<HTMLButtonElement>(null);
   const footerRef = useRef<HTMLElement>(null);
   const iaBtnRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -359,6 +305,18 @@ export default function App() {
     toastTimerRef.current = window.setTimeout(() => {
       setToastMsg(null);
     }, 4200);
+  }, []);
+
+  // As seções só existem depois do React montar: leva até a âncora do endereço (links "Ver site" do back-office)
+  useEffect(() => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    const go = () => document.getElementById(id)?.scrollIntoView({ behavior: "instant" });
+    go();
+    // Fontes e imagens mudam a altura da página: corrige uma vez quando tudo carregar
+    if (document.readyState === "complete") return;
+    window.addEventListener("load", go, { once: true });
+    return () => window.removeEventListener("load", go);
   }, []);
 
   // Sticky header shadow & mobile sticky CTA visibility (between Hero CTA exit and Final CTA entry)
@@ -536,7 +494,7 @@ export default function App() {
           </LinkAction>
 
           <nav className="nav" aria-label="Seções da página">
-            {NAV_LINKS.map(([label, href]) => (
+            {navLinks.map(([label, href]) => (
               <LinkAction key={href} href={href} className="nav-link">
                 {label}
               </LinkAction>
@@ -613,7 +571,7 @@ export default function App() {
           </div>
 
           <nav aria-label="Seções da página">
-            {NAV_LINKS.map(([label, href]) => (
+            {navLinks.map(([label, href]) => (
               <LinkAction
                 key={href}
                 href={href}
@@ -694,28 +652,29 @@ export default function App() {
               </div>
             </div>
 
-            <HeroIndicatorsStage />
+            <HeroIndicatorsStage schools={cms.stats.find((s) => s.id === "escolas")?.value} />
           </div>
         </section>
 
         {/* Números e faixa de logos de escolas em movimento */}
-        <section className="sec proof">
+        {(stats.length > 0 || marqueeLogos.length > 0) && (
+        <section className="sec proof" id="numeros">
           <div className="wrap">
-            <dl className="stats">
-              {STATS_ITEMS.map(([num, label]) => (
-                <div key={label} className="stat">
-                  <dt className="sr">{label}</dt>
-                  <dd>
-                    <OdometerValue text={num} />
-                    <span>{label}</span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <p className="cap">Fonte: FTD Educação e Portal do Parceiro da iônica. [período]</p>
-            <Heading level={2} scale="proof">
-              Escolas que usam a iônica
-            </Heading>
+            {stats.length > 0 && (
+              <>
+                <dl className="stats" style={{ "--stats-n": stats.length } as React.CSSProperties}>
+                  {stats.map((s) => (
+                    <StatItem key={`${s.id}-${s.value}`} stat={s} />
+                  ))}
+                </dl>
+                {cms.statsSource && <p className="cap">{cms.statsSource}</p>}
+              </>
+            )}
+            {marqueeLogos.length > 0 && (
+              <Heading level={2} scale="proof" className={stats.length ? "" : "proof-first"}>
+                Escolas que usam a iônica
+              </Heading>
+            )}
           </div>
 
           {marqueeLogos.length > 0 && (
@@ -735,6 +694,7 @@ export default function App() {
             </div>
           )}
         </section>
+        )}
 
         {/* Pilares: Para escolas que usam o material FTD e querem ir além do livro */}
         <section className="sec tint">
@@ -914,7 +874,7 @@ export default function App() {
                     {activePlatform.checks.map((item) => (
                       <li key={item}>
                         <Icon name="circle-check" />
-                        <span>{item}</span>
+                        <span>{fillStats(item)}</span>
                       </li>
                     ))}
                   </ul>
@@ -938,23 +898,21 @@ export default function App() {
         {/* Inteligência iônica (3 recursos: Busca Inteligente, Questões Inteligentes, Plano de Aula com IA) */}
         <section className="sec dark onb" id="ia">
           <div className="wrap">
-            <div className="ia-top">
-              <div className="shead">
-                <Heading level={2}>
-                  <span className="ai-t">
-                    <SparkIcon className="grad" />
-                    Inteligência iônica
-                  </span>
-                </Heading>
-                <p className="lede">
-                  IA para professores e gestores, a partir dos materiais FTD. O professor revisa o
-                  que a IA gera antes de usar com a turma.
-                </p>
-              </div>
-              <img src={IMG.cena_estudante} alt="" loading="lazy" />
+            <div className="shead">
+              <Heading level={2}>
+                <span className="ai-t">
+                  <SparkIcon className="grad" />
+                  Inteligência iônica
+                </span>
+              </Heading>
+              <p className="lede">
+                IA para professores e gestores, a partir dos materiais FTD. O professor revisa o
+                que a IA gera antes de usar com a turma.
+              </p>
             </div>
 
             <div className="ia-x">
+              <div className="ia-side">
               <div
                 className="ia-list"
                 role="tablist"
@@ -987,6 +945,8 @@ export default function App() {
                   </InteractiveTrigger>
                 ))}
               </div>
+              <img className="ia-art" src={IMG.cena_estudante} alt="" loading="lazy" />
+              </div>
 
               <div
                 key={activeIa.key}
@@ -1002,28 +962,13 @@ export default function App() {
         </section>
 
         {/* Depoimentos */}
-        <section className="sec">
-          <div className="wrap">
-            <div className="shead">
-              <Heading level={2}>Quem usa conta</Heading>
+        {quotes.length > 0 && (
+          <section className="sec" id="depoimentos">
+            <div className="wrap">
+              <QuotesBlock title="Quem usa conta" quotes={quotes} />
             </div>
-            <div className="grid-cards g3">
-              {QUOTES.map((q) => (
-                <figure key={q.name} className="quote">
-                  <Icon name="quote" className="qi" />
-                  <blockquote>“{q.text}”</blockquote>
-                  <figcaption className="who">
-                    <img src={q.avatar} alt="" width={48} height={48} />
-                    <span>
-                      <b>{q.name}</b>
-                      <span>{q.role}</span>
-                    </span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* Como levar a iônica para a sua escola */}
         <section className="sec tint">
@@ -1032,7 +977,7 @@ export default function App() {
               <Heading level={2}>Como levar a iônica para a sua escola</Heading>
             </div>
             <div className="journey">
-              <img className="rocket" src={IMG.foguete} alt="" aria-hidden="true" />
+              <img className="rocket" src={IMG.foguete} alt="" loading="lazy" aria-hidden="true" />
               <ol className="steps">
                 {JOURNEY_STEPS.map(([stepTitle, stepDesc]) => (
                   <li key={stepTitle} className="step">
@@ -1087,7 +1032,7 @@ export default function App() {
               <Heading level={2}>Integrações e parceiros</Heading>
               <p className="lede">A iônica se conecta a ferramentas que a escola já usa.</p>
             </div>
-            <div className="hub">
+            <div ref={hubRef} className="hub">
               {/* anéis fixos em volta do símbolo da iônica */}
               <svg className="hub-art" viewBox="0 0 100 100" aria-hidden="true">
                 <defs>
@@ -1102,7 +1047,7 @@ export default function App() {
                 <circle className="hub-ring inner" cx="50" cy="50" r="24" />
               </svg>
               <div className="hub-core" aria-hidden="true">
-                <img src={`${import.meta.env.BASE_URL}assets/68622.svg`} alt="" width={26} height={24} />
+                <img src={`${import.meta.env.BASE_URL}assets/68622.svg`} alt="" width={26} height={24} loading="lazy" />
               </div>
               {/* parceiros e ligações giram devagar em volta do símbolo; param no hover ou no foco */}
               <div className="hub-spin">
@@ -1128,7 +1073,7 @@ export default function App() {
                         className="hub-card"
                         ariaLabel={`${partner.name}. ${partner.desc}`}
                       >
-                        <img className={`hub-logo ${partner.key}`} src={partner.src} alt="" />
+                        <img className={`hub-logo ${partner.key}`} src={partner.src} alt="" loading="lazy" />
                       </InteractiveTrigger>
                       <span className="hub-tip" aria-hidden="true">
                         <b>{partner.name}</b>
@@ -1166,6 +1111,7 @@ export default function App() {
         </section>
 
         {/* Perguntas frequentes (Accordion variante FAQ) */}
+        {faqs.length > 0 && (
         <section className="sec tint" id="faq">
           <div className="wrap faq">
             <div className="side">
@@ -1181,20 +1127,21 @@ export default function App() {
               </LinkAction>
             </div>
             <div className="accs">
-              {FAQ_ITEMS.map(([q, a], idx) => (
+              {faqs.map((f) => (
                 <FaqAccordionItem
-                  key={q}
-                  question={q}
-                  answer={a}
-                  open={!!openFaqs[idx]}
+                  key={f.id}
+                  question={f.question}
+                  answer={f.answer}
+                  open={!!openFaqs[f.id]}
                   onToggle={() =>
-                    setOpenFaqs((prev) => ({ ...prev, [idx]: !prev[idx] }))
+                    setOpenFaqs((prev) => ({ ...prev, [f.id]: !prev[f.id] }))
                   }
                 />
               ))}
             </div>
           </div>
         </section>
+        )}
 
         {/* Card final CTA */}
         <section className="sec final-band">
@@ -1245,7 +1192,7 @@ export default function App() {
                 <br />
                 Segunda a sexta, das 8h às 18h.
               </p>
-              <StoreBadges />
+              <StoreBadges light />
             </div>
 
             <div className="cols">
@@ -1274,9 +1221,11 @@ export default function App() {
                 <LinkAction href="#seguranca" className="ftr-link">
                   Segurança e privacidade
                 </LinkAction>
-                <LinkAction href="#faq" className="ftr-link">
+                {faqs.length > 0 && (
+                  <LinkAction href="#faq" className="ftr-link">
                   Perguntas frequentes
                 </LinkAction>
+                )}
                 <LinkAction href="https://ftd.com.br" external className="ftr-link">
                   FTD Educação
                 </LinkAction>

@@ -32,10 +32,10 @@ const ASSETS: Record<AppTheme, Record<string, string>> = {
 };
 
 const BOOK_COVERS = [
-  ["livro-c7ba5.png", "lg"],
-  ["livro-d6d48.png", "sm"],
-  ["livro-04023.png", "sm"],
-  ["livro-f5324.png", "sm"],
+  ["livro-c7ba5.webp", "lg"],
+  ["livro-d6d48.webp", "sm"],
+  ["livro-04023.webp", "sm"],
+  ["livro-f5324.webp", "sm"],
 ] as const;
 
 const COURSES = [
@@ -65,12 +65,12 @@ export default function AppHomeScreen({ theme }: { theme: AppTheme }) {
                 <p className="ah-h">Livros</p>
                 <p className="ah-sub">Acessados por último</p>
               </div>
-              <img className="ah-dots" src={a("dots")} alt="" />
+              <img className="ah-dots" src={a("dots")} alt="" loading="lazy" />
             </div>
             <div className="ah-carousel-row">
               {BOOK_COVERS.map(([file, size]) => (
                 <div key={file} className={`ah-book ${size}`}>
-                  <img src={`${BASE}/${file}`} alt="" />
+                  <img src={`${BASE}/${file}`} alt="" loading="lazy" />
                 </div>
               ))}
             </div>
@@ -78,7 +78,7 @@ export default function AppHomeScreen({ theme }: { theme: AppTheme }) {
           <span className="ah-btn ah-btn-abs">acessar</span>
         </div>
 
-        <img className="ah-divider" src={a("divider")} alt="" />
+        <img className="ah-divider" src={a("divider")} alt="" loading="lazy" />
 
         <div className="ah-courses">
           <p className="ah-h ah-h-tight">Cursos</p>
@@ -98,10 +98,10 @@ export default function AppHomeScreen({ theme }: { theme: AppTheme }) {
                     </div>
                     {c.teacher && (
                       <div className="ah-card-teacher">
-                        <img className="ah-card-divider" src={a("cardDivider")} alt="" />
+                        <img className="ah-card-divider" src={a("cardDivider")} alt="" loading="lazy" />
                         <div className="ah-teacher">
                           <p>Professores(as)</p>
-                          <img src={shared("23644.png")} alt="" width={32} height={32} />
+                          <img src={shared("23644.png")} alt="" width={32} height={32} loading="lazy" />
                         </div>
                       </div>
                     )}
@@ -117,32 +117,32 @@ export default function AppHomeScreen({ theme }: { theme: AppTheme }) {
       <div className="ah-header">
         <div className="ah-header-bar">
           <div className="ah-header-row">
-            <img className="ah-logo" src={shared("14034.svg")} alt="" />
+            <img className="ah-logo" src={shared("14034.svg")} alt="" loading="lazy" />
             <div className="ah-header-actions">
               <span className="ah-bell">
-                <img src={a("bell")} alt="" />
+                <img src={a("bell")} alt="" loading="lazy" />
               </span>
               <span className="ah-avatar">
-                <img src={shared("037fb.svg")} alt="" />
+                <img src={shared("037fb.svg")} alt="" loading="lazy" />
                 <span>PF</span>
               </span>
             </div>
           </div>
-          <img className="ah-hotspot" src={shared("e2619.svg")} alt="" />
+          <img className="ah-hotspot" src={shared("e2619.svg")} alt="" loading="lazy" />
         </div>
-        <img className="ah-header-divider" src={a("headerDivider")} alt="" />
+        <img className="ah-header-divider" src={a("headerDivider")} alt="" loading="lazy" />
       </div>
 
       <div className="ah-nav">
         <div className="ah-nav-row">
           <span className="ah-nav-item">
             <span className="ah-nav-home">
-              <img src={a("house")} alt="" />
+              <img src={a("house")} alt="" loading="lazy" />
             </span>
           </span>
           {NAV_ITEMS.map(([key, label]) => (
             <span key={key} className="ah-nav-item">
-              <img src={a(key)} alt="" />
+              <img src={a(key)} alt="" loading="lazy" />
               <span>{label}</span>
             </span>
           ))}
