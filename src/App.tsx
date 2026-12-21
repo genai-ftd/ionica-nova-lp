@@ -37,9 +37,8 @@ const NAV_LINKS = [
   ["Plataforma", "#plataforma"],
   ["Inteligência iônica", "#ia"],
   ["App", "#app"],
+  ["Ajuda", "#faq"],
 ] as const;
-
-const HELP_URL = "https://centraldeajuda.souionica.com.br/";
 
 // Menu Perfis do cabeçalho, na ordem das abas de PROFILES
 const PROFILE_MENU = [
@@ -257,7 +256,7 @@ export default function App() {
   const fillStats = (text: string) =>
     text.replace(/\{(\w+)\}/g, (_, id) => [...cms.stats, ...DEFAULT_CMS.stats].find((s) => s.id === id)?.value ?? "");
   // Sem perguntas visíveis a seção some, e o link "Ajuda" do menu some junto
-  const navLinks = NAV_LINKS;
+  const navLinks = NAV_LINKS.filter(([, href]) => href !== "#faq" || faqs.length > 0);
   // Repete os logos até encher a faixa (cada trilha precisa de ~10 itens para o loop não abrir buraco)
   const marqueeLogos = schoolLogos.length
     ? Array.from({ length: Math.max(1, Math.ceil(10 / schoolLogos.length)) }, () => schoolLogos).flat()
@@ -567,13 +566,6 @@ export default function App() {
                 </LinkAction>
               ),
             )}
-            {/* Sai do site: abre a Central de ajuda em outra aba. Em telas menores, só "Ajuda" */}
-            <LinkAction href={HELP_URL} external className="nav-link nav-ext">
-              <span className="lbl-l">Central de ajuda</span>
-              <span className="lbl-s">Ajuda</span>
-              <Icon name="external" />
-              <span className="sr"> (abre em outra aba)</span>
-            </LinkAction>
           </nav>
 
           <LinkAction href={LOGIN_URL} external className="btn out login">
@@ -635,17 +627,6 @@ export default function App() {
                 {label}
               </LinkAction>
             ))}
-            <LinkAction
-              href={HELP_URL}
-              external
-              className="drawer-link"
-              onClick={() => setDrawerOpen(false)}
-            >
-              <span>
-                Ajuda<span className="sr"> (abre em outra aba)</span>
-              </span>
-              <Icon name="external" />
-            </LinkAction>
           </nav>
 
           <div className="bot">
@@ -1172,7 +1153,7 @@ export default function App() {
               <Heading level={2}>Perguntas frequentes</Heading>
               <p className="muted">Não achou sua dúvida?</p>
               <LinkAction
-                href={HELP_URL}
+                href="https://centraldeajuda.souionica.com.br/"
                 external
                 className="btn ter"
               >
@@ -1290,7 +1271,7 @@ export default function App() {
                   Ajuda
                 </Heading>
                 <LinkAction
-                  href={HELP_URL}
+                  href="https://centraldeajuda.souionica.com.br/"
                   external
                   className="ftr-link"
                 >

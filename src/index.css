@@ -676,30 +676,6 @@ picture.rimg {
   white-space: nowrap;
 }
 
-/* Link externo do menu: ícone de nova aba; "Central de ajuda" só onde cabe */
-.nav-ext .ic {
-  font-size: var(--fs-12);
-  color: var(--n800);
-}
-
-.nav-ext .lbl-l {
-  display: none;
-}
-
-@media (min-width: 1280px) {
-  .nav-ext .lbl-l {
-    display: inline;
-  }
-  .nav-ext .lbl-s {
-    display: none;
-  }
-}
-
-.drawer-link .ic {
-  font-size: var(--fs-16);
-  color: var(--n800);
-}
-
 .nav-link:hover {
   background: var(--n100);
   color: var(--s600);
