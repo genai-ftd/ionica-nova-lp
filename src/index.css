@@ -7096,3 +7096,15 @@ main > section.z-w:not(#app) + section.z-w:not(#app) {
     font-size: var(--fs-16);
   }
 }
+
+/* O ícone dentro do botão branco do interruptor fica escuro no modo escuro (a regra das tags o deixava branco) */
+#app.app-dk .pm .sat.tsw .tsw-tr i .ic {
+  color: #1f1f1f;
+}
+
+/* Vidro do cabeçalho flutuante um pouco mais branco (antes 62%) */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hdr.stuck::before {
+    background: color-mix(in oklab, var(--n50) 78%, transparent);
+  }
+}
