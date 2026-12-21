@@ -687,17 +687,18 @@ export default function App() {
               </p>
               <div className="btns stack">
                 <Button
-                  variant="secondary"
-                  onClick={() => setModal({ kind: "video" })}
-                >
-                  Ver vídeo de 2 min
-                </Button>
-                <Button
                   buttonRef={heroCtaRef}
                   variant="primary"
                   onClick={() => setModal({ kind: "demo" })}
                 >
                   Agende uma demonstração
+                </Button>
+                <Button
+                  variant="secondary"
+                  icon="play"
+                  onClick={() => setModal({ kind: "video" })}
+                >
+                  Ver vídeo de 2 min
                 </Button>
               </div>
             </div>
