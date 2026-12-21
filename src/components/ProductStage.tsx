@@ -1619,10 +1619,24 @@ export function OdometerValue({ text }: { text: string }) {
           }
         });
       },
-      { threshold: 0.45 },
+      // Rola só quando o número já está inteiro na tela, acima do quarto de baixo:
+      // assim o usuário vê a contagem, em vez de pegar só o final dela.
+      { threshold: 1, rootMargin: "0px 0px -25% 0px" },
     );
     io.observe(el);
-    return () => io.disconnect();
+    // Se a página pular por cima dos números (link de menu, rolagem rápida), eles não ficam no zero
+    const onScroll = () => {
+      if (el.getBoundingClientRect().bottom < 0) {
+        io.disconnect();
+        window.removeEventListener("scroll", onScroll);
+        setRolled(true);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [reduced]);
 
   // "+10 mil" → número "+10" e unidade "mil", que aparece menor ao lado

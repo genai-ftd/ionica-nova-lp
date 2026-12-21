@@ -7045,3 +7045,54 @@ main > section.z-w:not(#app) + section.z-w:not(#app) {
     backdrop-filter: none;
   }
 }
+
+/* FAQ compacto: mesmo componente (cartões no painel), com a altura da versão anterior (~56 px por pergunta),
+   para a lista crescer com N perguntas sem virar uma parede */
+.accs {
+  gap: var(--sp-4, 4px);
+  padding: 6px;
+  border-radius: var(--rd-24);
+}
+
+.acc,
+.acc-trigger {
+  border-radius: 18px;
+}
+
+.acc-trigger {
+  min-height: var(--sp-56);
+  padding: var(--sp-8) var(--sp-8) var(--sp-8) var(--sp-20);
+  font-size: var(--fs-16);
+}
+
+.acc-ic {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.acc-ic .ic {
+  font-size: var(--fs-16);
+}
+
+.acc-panel p {
+  padding: 0 var(--sp-20) var(--sp-16);
+  font-size: var(--fs-16);
+}
+
+@media (min-width: 900px) {
+  .accs {
+    max-width: 880px;
+    margin-inline: auto;
+    width: 100%;
+  }
+  .acc-trigger {
+    min-height: var(--sp-56);
+    padding: var(--sp-8) var(--sp-8) var(--sp-8) var(--sp-24);
+    font-size: 17px;
+  }
+  .acc-panel p {
+    padding: 0 72px var(--sp-20) var(--sp-24);
+    font-size: var(--fs-16);
+  }
+}

@@ -733,12 +733,12 @@ export default function App() {
               <ul className="mq-t">
                 {marqueeLogos.map((logo, i) => (
                   <li key={`a-${logo.id}-${i}`} className="mq-i mq-logo">
-                    <img src={logo.src} alt={logo.name} loading="lazy" decoding="async" />
+                    <img src={logo.src} alt={logo.name} width={260} height={80} loading="lazy" decoding="async" />
                   </li>
                 ))}
                 {marqueeLogos.map((logo, i) => (
                   <li key={`b-${logo.id}-${i}`} className="mq-i mq-logo" aria-hidden="true">
-                    <img src={logo.src} alt="" loading="lazy" decoding="async" />
+                    <img src={logo.src} alt="" width={260} height={80} loading="lazy" decoding="async" />
                   </li>
                 ))}
               </ul>
@@ -1193,7 +1193,7 @@ export default function App() {
 
             <div className="cols">
               <div>
-                <Heading level={4} scale="ftr">
+                <Heading level={3} scale="ftr">
                   Nesta página
                 </Heading>
                 <LinkAction href="#perfis" className="ftr-link">
@@ -1211,7 +1211,7 @@ export default function App() {
               </div>
 
               <div>
-                <Heading level={4} scale="ftr">
+                <Heading level={3} scale="ftr">
                   Confiança
                 </Heading>
                 <LinkAction href="#seguranca" className="ftr-link">
@@ -1228,7 +1228,7 @@ export default function App() {
               </div>
 
               <div>
-                <Heading level={4} scale="ftr">
+                <Heading level={3} scale="ftr">
                   Ajuda
                 </Heading>
                 <LinkAction
