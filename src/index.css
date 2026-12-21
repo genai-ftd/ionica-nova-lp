@@ -6917,3 +6917,65 @@ main > section#app.app-dk {
     top: calc(86% + 12px);
   }
 }
+
+/* Telas muito estreitas: no cabeçalho, o logo vira só o símbolo (o ô com circunflexo) */
+.logo-sym {
+  display: none;
+}
+
+@media (max-width: 359px) {
+  .hdr .logo svg {
+    display: none;
+  }
+  .hdr .logo .logo-sym {
+    display: block;
+    width: 28px;
+    height: auto;
+  }
+}
+
+/* Celular do App: cantos ~25% menos curvos, para a tela não ficar apertada nos cantos.
+   Raios concêntricos: externo = interno + espessura da moldura. */
+.pm-screen {
+  border-radius: 32px;
+}
+.pm-bezel {
+  border-radius: 39px;
+}
+.pm-phone {
+  border-radius: 44px;
+}
+
+@media (max-width: 599px) {
+  .pm-screen {
+    border-radius: 26px;
+  }
+  .pm-bezel {
+    border-radius: 32px;
+  }
+  .pm-phone {
+    border-radius: 37px;
+  }
+}
+
+/* Seções vizinhas no mesmo fundo branco, sem folha entre elas: espaço menor
+   (antes somavam ~232 px no desktop). Onde há folha (App, IA, FAQ) o espaço fica como está. */
+main > section.z-w:not(#app):has(+ section.z-w:not(#app)) {
+  padding-bottom: calc(var(--sec-y) * 0.5);
+}
+
+main > section.z-w:not(#app) + section.z-w:not(#app) {
+  padding-top: calc(var(--sec-y) * 0.75);
+}
+
+/* Cabeçalho flutuante mais alto: ~15 px de respiro em cima e embaixo dos botões
+   (antes ~6 px). A pílula cresce 18 px e o conteúdo desce junto, centralizado. */
+.hdr.stuck::before {
+  top: 8px;
+  bottom: -14px;
+  border-radius: var(--rd-20, 20px);
+}
+
+.hdr.stuck .wrap {
+  transform: translateY(11px);
+}

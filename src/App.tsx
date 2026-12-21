@@ -538,6 +538,13 @@ export default function App() {
         <div className="wrap">
           <LinkAction className="logo" href="#top" ariaLabel="iônica, início da página">
             <IonicaLogo />
+            <img
+              className="logo-sym"
+              src={`${import.meta.env.BASE_URL}assets/68622.svg`}
+              alt=""
+              width={26}
+              height={24}
+            />
           </LinkAction>
 
           <nav className="nav" aria-label="Seções da página">
@@ -815,7 +822,7 @@ export default function App() {
         </section>
 
         {/* Perfis: Uma iônica para cada pessoa da escola */}
-        <section className="sec sheet" id="perfis">
+        <section className="sec z-w" id="perfis">
           <div className="wrap">
             <div className="shead c">
               <Heading level={2}>
