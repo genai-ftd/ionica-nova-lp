@@ -7011,3 +7011,37 @@ main > section.z-w:not(#app) + section.z-w:not(#app) {
 #app.app-dk .pm .chip-sat .ic {
   color: var(--n50);
 }
+
+/* Fundo da página na cor do hero: quando o cabeçalho vira pílula, a faixa que ele ocupava
+   mostra o fundo da página — com lilás, não aparece recorte branco */
+@layer base {
+  body {
+    background: var(--n100);
+  }
+}
+
+/* Cabeçalho flutuante em vidro branco, mais transparente.
+   Sem desfoque no navegador: branco quase sólido; transparência reduzida: sólido. */
+.hdr.stuck::before {
+  background: color-mix(in oklab, var(--n50) 92%, transparent);
+  border-color: rgba(78, 0, 142, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 10px 32px -12px rgba(50, 0, 91, 0.22);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hdr.stuck::before {
+    background: color-mix(in oklab, var(--n50) 62%, transparent);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .hdr.stuck::before {
+    background: var(--n50);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
