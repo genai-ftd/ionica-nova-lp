@@ -1,10 +1,14 @@
 {
-  "description": "Apresente a plataforma iônica da FTD Educação a gestores escolares, professores, famílias e estudantes, destacando recursos educacionais digitais e permitindo agendar uma demonstração.",
+  "description": "Protótipo da nova landing page da iônica, a plataforma digital da FTD Educação para gestores, professores, famílias e estudantes.",
   "robots": {
     "index": false
   },
   "accessibility": {
     "addBypassLinks": false,
     "ignoreReducedMotion": false
+  },
+  "title": "Nova landing page da iônica · Protótipo",
+  "icons": {
+    "icon": "favicon.png"
   }
 }
