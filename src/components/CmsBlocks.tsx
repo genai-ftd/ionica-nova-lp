@@ -71,7 +71,7 @@ export function QuotesBlock({ title, quotes }: { title: string; quotes: CmsQuote
   if (!carousel) {
     return (
       <>
-        <div className="shead">
+        <div className="shead c">
           <Heading level={2}>{title}</Heading>
         </div>
         {/* Um só depoimento vira destaque e ocupa a linha toda */}

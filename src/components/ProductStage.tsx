@@ -307,6 +307,12 @@ export function HeroIndicatorsStage({ schools = "+10 mil" }: { schools?: string 
     <div ref={artRef} className="art shotart">
       <div
         className="shot astrohero pinsat has-donut"
+        onPointerEnter={() => setPaused(true)}
+        onPointerLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node)) setPaused(false);
+        }}
         onPointerDown={(e) => {
           if (!(e.target as HTMLElement).closest(".demo-ctl")) stopOnUserAction();
         }}
@@ -433,14 +439,6 @@ export function HeroIndicatorsStage({ schools = "+10 mil" }: { schools?: string 
           </div>
 
           <AnimatedCursor active={cursorActive} pressing={cursorPress} pos={cursorPos} />
-          <DemoControls
-            paused={paused}
-            visible={!reduced && !userStopped}
-            onToggle={(e) => {
-              e.stopPropagation();
-              setPaused((p) => !p);
-            }}
-          />
         </div>
       </div>
     </div>
@@ -1025,7 +1023,12 @@ function BuscaInteligenteDemo() {
   ] as const;
 
   return (
-    <div className="shot">
+    <div className="shot" onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setPaused(false);
+      }}>
       <div className="stage">
         <div
           className="comp w-340"
@@ -1069,14 +1072,6 @@ function BuscaInteligenteDemo() {
             </div>
           )}
         </div>
-        <DemoControls
-          paused={paused}
-          visible={!reduced}
-          onToggle={(e) => {
-            e.stopPropagation();
-            setPaused((p) => !p);
-          }}
-        />
       </div>
     </div>
   );
@@ -1177,6 +1172,12 @@ function QuestoesInteligentesDemo() {
   return (
     <div
       className="shot"
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setPaused(false);
+      }}
       onPointerDown={(e) => {
         if (!(e.target as HTMLElement).closest(".demo-ctl")) stopAuto();
       }}
@@ -1255,14 +1256,6 @@ function QuestoesInteligentesDemo() {
           </div>
         </div>
         <AnimatedCursor active={cursorActive} pressing={cursorPress} pos={cursorPos} />
-        <DemoControls
-          paused={paused}
-          visible={!reduced && !userStopped}
-          onToggle={(e) => {
-            e.stopPropagation();
-            setPaused((p) => !p);
-          }}
-        />
       </div>
     </div>
   );
@@ -1371,6 +1364,12 @@ function PlanoAulaIADemo() {
   return (
     <div
       className="shot"
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setPaused(false);
+      }}
       onPointerDown={(e) => {
         if (!(e.target as HTMLElement).closest(".demo-ctl")) stopAuto();
       }}
@@ -1476,14 +1475,6 @@ function PlanoAulaIADemo() {
           </div>
         </div>
         <AnimatedCursor active={cursorActive} pressing={cursorPress} pos={cursorPos} />
-        <DemoControls
-          paused={paused}
-          visible={!reduced && !userStopped}
-          onToggle={(e) => {
-            e.stopPropagation();
-            setPaused((p) => !p);
-          }}
-        />
       </div>
     </div>
   );
@@ -1500,6 +1491,14 @@ export function AppPhoneMockup() {
   const pmRef = useRef<HTMLDivElement>(null);
   const [appTheme, setAppTheme] = useState<AppTheme>("light");
   const isDark = appTheme === "dark";
+  const [themeTried, setThemeTried] = useState(false);
+
+  // O modo escuro do app escurece a seção inteira (fundo, textos, ícones e lojas)
+  useEffect(() => {
+    const sec = pmRef.current?.closest("section");
+    sec?.classList.toggle("app-dk", isDark);
+    return () => sec?.classList.remove("app-dk");
+  }, [isDark]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) {
@@ -1575,11 +1574,24 @@ export function AppPhoneMockup() {
         <Icon name="eye" /> Audiodescrição
       </div>
       <InteractiveTrigger
-        className="sat chip-sat pm-d pm-toggle"
-        ariaLabel={isDark ? "Mudar o app para o modo claro" : "Mudar o app para o modo escuro"}
-        onClick={() => setAppTheme(isDark ? "light" : "dark")}
+        className={`sat pm-d tsw${isDark ? " on" : ""}${themeTried ? "" : " hint"}`}
+        ariaPressed={isDark}
+        onClick={() => {
+          setAppTheme(isDark ? "light" : "dark");
+          setThemeTried(true);
+        }}
       >
-        <Icon name={isDark ? "sun" : "moon"} /> {isDark ? "Modo claro" : "Modo escuro"}
+        <span className="tsw-tx">
+          <b>Modo escuro</b>
+          <small>{themeTried ? (isDark ? "Ligado" : "Desligado") : "Toque para testar"}</small>
+        </span>
+        <span className="tsw-tr" aria-hidden="true">
+          <Icon name="sun" />
+          <Icon name="moon" />
+          <i>
+            <Icon name={isDark ? "moon" : "sun"} />
+          </i>
+        </span>
       </InteractiveTrigger>
     </div>
   );
@@ -1613,12 +1625,23 @@ export function OdometerValue({ text }: { text: string }) {
     return () => io.disconnect();
   }, [reduced]);
 
+  // "+10 mil" → número "+10" e unidade "mil", que aparece menor ao lado
+  const cut = text.search(/\d\D*$/) + 1;
+  const num = cut > 0 ? text.slice(0, cut) : text;
+  const unit = cut > 0 ? text.slice(cut).trim() : "";
+  const unitEl = unit ? <span className="u"> {unit}</span> : null;
+
   if (reduced) {
-    return <b>{text}</b>;
+    return (
+      <b>
+        {num}
+        {unitEl}
+      </b>
+    );
   }
 
   let digitOrder = 0;
-  const chars = [...text];
+  const chars = [...num];
 
   return (
     <b ref={ref}>
@@ -1648,6 +1671,7 @@ export function OdometerValue({ text }: { text: string }) {
           </React.Fragment>
         );
       })}
+      {unitEl}
     </b>
   );
 }

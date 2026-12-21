@@ -474,6 +474,12 @@ picture.rimg {
   display: contents;
 }
 
+/* Com o <picture> "transparente", o <source> não pode virar item de grid/flex
+   (abria uma linha vazia e tirava a ilustração da Segurança da borda) */
+picture.rimg > source {
+  display: none;
+}
+
 /* Chips Suggestion do DS íons: 40 px, pílula, contorno #887E91 */
 .chip {
   display: inline-flex;
@@ -599,43 +605,105 @@ picture.rimg {
   position: sticky;
   top: env(safe-area-inset-top, 0px);
   z-index: 50;
-  background: var(--n50);
-  box-shadow: 0 1px 0 var(--n200);
-  transition-property: background-color, box-shadow;
-  transition-duration: 0.24s;
-  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  isolation: isolate;
 }
 
-/* Vidro fosco ao rolar: branco translúcido + blur com saturação,
-   filete claro em cima (reflexo) e linha/sombra suaves embaixo */
-.hdr.stuck {
-  box-shadow:
-    0 1px 0 rgba(78, 0, 142, 0.08),
-    0 8px 24px -12px rgba(36, 0, 66, 0.18);
+/* Fundo do cabeçalho: no topo é a faixa inteira, da cor da página; ao rolar,
+   a mesma camada se recolhe numa pílula flutuante (só o ::before se move,
+   a altura reservada não muda, então nada pula) */
+.hdr::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--n100);
+  border: 1px solid transparent;
+  border-radius: 0;
+  box-shadow: 0 0 0 rgba(78, 0, 142, 0);
+  pointer-events: none;
+  transition-property: top, bottom, left, right, border-radius, box-shadow, background-color, border-color;
+  transition-duration: 0.6s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hdr.stuck::before {
+  /* borda da pílula = borda do conteúdo + 20 px de respiro */
+  --pill-x: calc(max(0px, (100% - var(--container-max) - 2 * var(--gut)) / 2) + max(6px, var(--gut) - 20px));
+  top: 14px;
+  bottom: -2px;
+  left: var(--pill-x);
+  right: var(--pill-x);
+  background: var(--n50);
+  border-color: rgba(78, 0, 142, 0.09);
+  border-radius: var(--rd-16);
+  box-shadow: 0 10px 32px -10px rgba(78, 0, 142, 0.22);
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .hdr.stuck {
-    background: color-mix(in oklab, var(--n50) 72%, transparent);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.7),
-      0 1px 0 rgba(78, 0, 142, 0.08),
-      0 8px 24px -12px rgba(36, 0, 66, 0.18);
+  .hdr.stuck::before {
+    background: color-mix(in oklab, var(--n50) 86%, transparent);
+    -webkit-backdrop-filter: saturate(160%) blur(16px);
+    backdrop-filter: saturate(160%) blur(16px);
   }
 }
 
-/* Quem pede menos transparência recebe o fundo sólido */
 @media (prefers-reduced-transparency: reduce) {
-  .hdr.stuck {
+  .hdr.stuck::before {
     background: var(--n50);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 }
 
+/* O conteúdo desce junto com a pílula (transform: não mexe no layout) */
 .hdr .wrap {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hdr.stuck .wrap {
+  transform: translateY(8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hdr::before,
+  .hdr .wrap {
+    transition: none;
+  }
+}
+
+/* Linha de progresso da leitura, nas cores da marca */
+.sprog {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .sprog {
+    display: block;
+    position: fixed;
+    z-index: 60;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--s500), #ff0098, #ff7500);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    pointer-events: none;
+    animation: sprog linear both;
+    animation-timeline: scroll(root block);
+  }
+  @keyframes sprog {
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+.hdr .wrap {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--sp-8);
@@ -844,20 +912,22 @@ picture.rimg {
 }
 
 /* Ritmo e sobreposição de seções como folhas (96/120 desktop, 64 na faixa de números, 80/80 no card final, cantos superiores 40 px) */
-main > section {
-  position: relative;
-  background: var(--n50);
-}
-
-main > section.tint {
+/* Uma cor de página contínua: as seções se separam pelo espaço, não por blocos.
+   Ficam em painel só a IA (escura), os números, os perfis, a segurança e o banner final. */
+main {
   background: var(--n100);
 }
 
+main > section,
+main > section.tint,
 main > section.lilac {
-  background: var(--s100);
+  position: relative;
+  background: transparent;
 }
 
 main > section.dark {
+  border-radius: var(--sheet) var(--sheet) 0 0;
+  margin-top: calc(-1 * var(--sheet));
   background: var(--s700);
   color: var(--n50);
   overflow: hidden;
@@ -868,11 +938,23 @@ main > section.dark .lede {
   color: var(--s200);
 }
 
-main > section + section {
-  position: relative;
+/* Folhas: só onde muda a zona (números sobre o hero, a volta da IA e o FAQ,
+   que corta a ilustração da Segurança). Seções vizinhas da mesma zona
+   dividem o mesmo fundo, sem borda entre elas. */
+main > section.hero + section,
+main > section.dark + section,
+main > section.sheet {
   margin-top: calc(-1 * var(--sheet));
   border-radius: var(--sheet) var(--sheet) 0 0;
   box-shadow: 0 -1px 0 rgba(13, 7, 18, 0.04), 0 -18px 40px -28px rgba(50, 0, 91, 0.24);
+}
+
+main > section.z-w {
+  background: var(--n50);
+}
+
+main > section.sheet {
+  background: var(--n100);
 }
 
 main > section.hero + section {
@@ -1100,7 +1182,16 @@ main > section.sec.final-band {
 .stats {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: var(--sp-24) var(--sp-16);
+  gap: var(--sp-32) var(--sp-16);
+  padding: var(--sp-32) var(--sp-20);
+  border-radius: var(--rd-32);
+  background: var(--n100);
+}
+
+@media (min-width: 800px) {
+  .stats {
+    padding: var(--sp-48) var(--sp-40);
+  }
 }
 
 @media (min-width: 800px) {
@@ -1116,9 +1207,9 @@ main > section.sec.final-band {
 
 .stat b {
   display: block;
-  font: 700 clamp(34px, 4.2vw, 56px) / 1.05 var(--body);
-  letter-spacing: -0.02em;
-  color: var(--s600);
+  font: 600 clamp(36px, 4.4vw, 60px) / 1 var(--head);
+  letter-spacing: -0.04em;
+  color: var(--s700);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -1127,10 +1218,20 @@ main > section.sec.final-band {
   margin: 0;
 }
 
+.stat b .u {
+  font-size: 0.44em;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--s500);
+}
+
 .stat dd > span {
   display: block;
-  margin-top: 10px;
+  max-width: 14ch;
+  margin: 12px auto 0;
   font-size: 15px;
+  line-height: 1.4;
+  text-wrap: balance;
   color: var(--n800);
 }
 
@@ -1264,12 +1365,16 @@ main > section.sec.final-band {
   flex-direction: column;
 }
 
+.tile {
+  background: var(--s100);
+}
+
 .tile.or {
-  background: var(--p100);
+  background: var(--n200);
 }
 
 .tile.pk {
-  background: var(--t100);
+  background: var(--s200);
 }
 
 .tile .tx {
@@ -1306,7 +1411,7 @@ main > section.sec.final-band {
 @media (min-width: 960px) {
   .pf {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    gap: 72px;
+    gap: var(--sp-32);
   }
 }
 
@@ -1314,7 +1419,19 @@ main > section.sec.final-band {
   display: grid;
   gap: var(--sp-20);
   justify-items: start;
-  align-content: start;
+  align-content: center;
+  padding: var(--sp-32) var(--sp-24);
+  border-radius: var(--rd-32);
+  background: var(--n100);
+}
+
+@media (min-width: 960px) {
+  .pf {
+    align-items: stretch;
+  }
+  .pf-copy {
+    padding: var(--sp-48);
+  }
 }
 
 .pf-art.photo {
@@ -1688,7 +1805,7 @@ main > section.sec.final-band {
 
 .ia-it .ico {
   font-size: var(--fs-20);
-  color: var(--p400);
+  color: var(--t500);
   margin-top: 4px;
 }
 
@@ -3450,7 +3567,7 @@ main > section.sec.final-band {
   transition: transform 0.2s;
 }
 
-.acc.open .acc-trigger .ic {
+.acc.open .acc-trigger > .ic {
   transform: rotate(180deg);
 }
 
@@ -4096,11 +4213,11 @@ main > section.sec.final-band {
 }
 
 .stage.or {
-  background: var(--p100);
+  background: var(--n200);
 }
 
 .stage.pk {
-  background: var(--t100);
+  background: var(--s200);
 }
 
 .stage.nt {
@@ -4274,7 +4391,7 @@ main > section.sec.final-band {
 
 .sat.hc b {
   font-weight: 700;
-  color: var(--p600);
+  color: var(--s600);
 }
 
 .hcs .sat.hc .ic {
@@ -4340,6 +4457,10 @@ main > section.sec.final-band {
   .hero .art.shotart {
     position: relative;
     z-index: 7;
+  }
+  /* desce o astronauta para a mão encostar de novo no cartão dos números */
+  .hero .astro {
+    top: calc(86% + 44px);
   }
 }
 
@@ -6129,4 +6250,670 @@ main > section.sec.final-band {
 .hub[data-offscreen] :is(.hub-pulse, .hub-spin > svg, .hub-nodes),
 .hub[data-offscreen] .hub-core::after {
   animation-play-state: paused;
+}
+
+
+/* ===== Refino 2: tipografia, perfis, segurança e banner final ===== */
+
+/* Títulos menores e mais firmes; destaque em roxo nas palavras-chave */
+.h1 {
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.h2 {
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+@media (min-width: 900px) {
+  .h1 {
+    font: 600 var(--fs-48) / 1.08 var(--head);
+    letter-spacing: -0.035em;
+  }
+  .h2 {
+    font: 600 36px / 1.12 var(--head);
+    letter-spacing: -0.025em;
+  }
+  .lede {
+    font: 400 17px / 1.55 var(--body);
+  }
+}
+
+.hl {
+  color: var(--s600);
+}
+
+main > section.dark .hl {
+  color: var(--s200);
+}
+
+/* Cabeçalho de seção centralizado */
+.shead.c {
+  justify-items: center;
+  text-align: center;
+  margin-inline: auto;
+}
+
+.shead.c .lede {
+  max-width: 640px;
+}
+
+/* Abas de seções centralizadas ficam centralizadas também (no celular continuam rolando) */
+@media (min-width: 900px) {
+  .shead.c + div > .utabs {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+}
+
+/* Números: cartão branco sobre a cor da página */
+.stats {
+  background: var(--n100);
+  box-shadow: none;
+}
+
+/* Perfis: abas encaixadas no topo de um painel lilás; texto num cartão branco
+   e a nossa cena (foto + interfaces) ao lado */
+#perfis .pgroup > .utabs {
+  gap: var(--sp-8);
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: var(--sp-8);
+  border-radius: var(--rd-24) var(--rd-24) 0 0;
+  background: var(--n200);
+}
+
+#perfis .pgroup > .utabs .utabs-btn {
+  border-radius: var(--rd-16);
+}
+
+#perfis .pgroup .utabs-btn {
+  min-height: 48px;
+  padding: 0 var(--sp-24);
+  border-radius: var(--rd-16);
+  font: 600 var(--fs-16) / 1.3 var(--head);
+  color: var(--n800);
+  transition-property: color, background-color;
+  transition-duration: 0.15s;
+}
+
+#perfis .pgroup .utabs-btn::after {
+  display: none;
+}
+
+#perfis .pgroup .utabs-btn[aria-selected="true"] {
+  background: var(--n50);
+  color: var(--s600);
+}
+
+#perfis .pgroup .utabs-btn:not([aria-selected="true"]):hover {
+  color: var(--s600);
+  background: color-mix(in oklab, var(--n50) 45%, transparent);
+}
+
+#perfis .pf {
+  gap: var(--sp-8);
+  padding: var(--sp-8);
+  border-radius: var(--rd-32);
+  background: var(--n200);
+}
+
+#perfis .pf-copy {
+  padding: var(--sp-32) var(--sp-24);
+  border-radius: var(--rd-24);
+  background: var(--n50);
+  box-shadow: var(--sh1);
+}
+
+#perfis .pf-art.photo {
+  border-radius: var(--rd-24);
+}
+
+@media (min-width: 960px) {
+  #perfis .pf {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: var(--sp-8);
+  }
+  #perfis .pf-copy {
+    padding: var(--sp-40) var(--sp-48);
+  }
+}
+
+@media (max-width: 899px) {
+  #perfis .pgroup > .utabs {
+    width: auto;
+    margin-inline: calc(-1 * var(--gut));
+    padding-inline: var(--sp-8);
+    border-radius: 0;
+    background: none;
+  }
+  #perfis .pgroup .utabs-btn {
+    border-radius: var(--rd-16);
+    padding: 0 var(--sp-16);
+  }
+  #perfis .pgroup .utabs-btn[aria-selected="true"] {
+    background: var(--n200);
+  }
+  #perfis .pgroup > .utabs {
+    margin-bottom: var(--sp-16);
+  }
+}
+
+/* Segurança: a ilustração fica apoiada na borda de baixo e o FAQ, que sobe
+   como folha, corta a base dela. Alinhada à base em qualquer largura. */
+@media (min-width: 900px) {
+  #seguranca .split-ilu {
+    align-items: end;
+  }
+  #seguranca .split-ilu > div:first-child {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+  #seguranca .split-ilu .ilu3d {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: end;
+    justify-self: center;
+  }
+}
+
+/* Banner final: painel escuro centralizado, símbolo em cima, ilustração apoiada na base.
+   Brilho roxo parado atrás, sem animação. */
+.band {
+  justify-items: center;
+  text-align: center;
+  padding: var(--sp-48) var(--sp-24) 0;
+  border-radius: var(--rd-40);
+  overflow: hidden;
+  background:
+    radial-gradient(60% 55% at 50% 78%, color-mix(in oklab, var(--s500) 70%, transparent), transparent 70%),
+    var(--s800);
+}
+
+.band .copy {
+  justify-items: center;
+  max-width: none;
+}
+
+.band .h2 {
+  max-width: 22ch;
+}
+
+.band .btns {
+  justify-content: center;
+}
+
+.band-sym {
+  width: 52px;
+  height: auto;
+}
+
+.band .c3d {
+  position: static;
+  order: 0;
+  width: min(86%, 420px);
+  margin: var(--sp-8) auto -12%;
+}
+
+@media (min-width: 900px) {
+  .band {
+    padding: var(--sp-64) var(--sp-64) 0;
+    min-height: 0;
+  }
+  .band .copy {
+    max-width: none;
+  }
+  .band .c3d {
+    position: static;
+    width: min(52%, 500px);
+    margin: var(--sp-16) auto -9%;
+  }
+}
+
+@media (max-width: 899px) {
+  main > section.sec.final-band {
+    padding-top: var(--sec-y);
+  }
+}
+
+/* Título do card de perfil um degrau abaixo do título da seção */
+@media (min-width: 900px) {
+  #perfis .pf-copy .h2 {
+    font-size: 30px;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+}
+
+/* App: faixa lilás própria, entre duas folhas */
+main > section#app {
+  margin-top: calc(-1 * var(--sheet));
+  border-radius: var(--sheet) var(--sheet) 0 0;
+  background: var(--s100);
+  box-shadow: 0 -1px 0 rgba(13, 7, 18, 0.04), 0 -18px 40px -28px rgba(50, 0, 91, 0.24);
+}
+
+main > section#app + section {
+  margin-top: calc(-1 * var(--sheet));
+  border-radius: var(--sheet) var(--sheet) 0 0;
+  box-shadow: 0 -1px 0 rgba(13, 7, 18, 0.04), 0 -18px 40px -28px rgba(50, 0, 91, 0.24);
+}
+
+/* FAQ: título centralizado e as perguntas em cartões brancos dentro de um painel lilás */
+.faq,
+.faq.wrap {
+  grid-template-columns: none;
+  gap: var(--sec-head);
+}
+
+.faq .side {
+  justify-items: center;
+  text-align: center;
+  gap: var(--sp-12);
+}
+
+.accs {
+  gap: var(--sp-8);
+  padding: var(--sp-8);
+  border: 0;
+  border-radius: var(--rd-32);
+  background: var(--n200);
+}
+
+.acc {
+  border: 1px solid rgba(78, 0, 142, 0.09);
+  border-radius: var(--rd-24);
+  background: var(--n50);
+  box-shadow: 0 1px 2px rgba(22, 0, 40, 0.05), 0 4px 14px rgba(78, 0, 142, 0.07);
+}
+
+.acc-trigger {
+  min-height: 72px;
+  padding: var(--sp-12) var(--sp-12) var(--sp-12) var(--sp-24);
+  border-radius: var(--rd-24);
+  font: 500 var(--fs-16) / 1.4 var(--head);
+}
+
+.acc-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--sp-48);
+  height: var(--sp-48);
+  border-radius: var(--rd-12);
+  background: var(--s100);
+  color: var(--s600);
+  transition-property: background-color, color;
+  transition-duration: 0.2s;
+}
+
+.acc-ic .ic {
+  color: inherit;
+  font-size: var(--fs-20);
+  transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.acc.open .acc-ic {
+  background: var(--s600);
+  color: var(--n50);
+}
+
+.acc.open .acc-ic .ic {
+  transform: rotate(45deg);
+}
+
+.acc-panel p {
+  padding: 0 var(--sp-24) var(--sp-24);
+  font-size: var(--fs-16);
+  line-height: 1.6;
+}
+
+@media (min-width: 900px) {
+  .faq.wrap {
+    grid-template-columns: none;
+  }
+  .acc-trigger {
+    min-height: 80px;
+    padding: var(--sp-16) var(--sp-16) var(--sp-16) var(--sp-32);
+    font-size: var(--fs-20);
+  }
+  .acc-panel p {
+    padding: 0 96px var(--sp-24) var(--sp-32);
+    font-size: 17px;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acc-ic,
+  .acc-ic .ic {
+    transition: none;
+  }
+}
+
+/* App: interruptor de modo escuro (pílula com trilho sol/lua; anel pulsa até o primeiro toque) */
+.pm .sat.tsw {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-12);
+  padding: var(--sp-8) var(--sp-8) var(--sp-8) var(--sp-16);
+  border: 1px solid rgba(78, 0, 142, 0.09);
+  border-radius: var(--rd-16);
+  background: var(--n50);
+  color: var(--n1050);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tsw-tx b {
+  display: block;
+  font: 600 13px / 1.3 var(--head);
+}
+
+.tsw-tx small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--n700);
+}
+
+.tsw.hint .tsw-tx small {
+  color: var(--s600);
+  font-weight: 500;
+}
+
+.tsw-tr {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 60px;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: var(--rd-pill);
+  background: var(--s100);
+  color: var(--s400);
+  font-size: 14px;
+  transition-property: background-color, box-shadow;
+  transition-duration: 0.3s, 0.15s;
+}
+
+.tsw-tr > .ic {
+  position: relative;
+}
+
+.tsw-tr i {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--s600);
+  box-shadow: 0 1px 3px rgba(22, 0, 40, 0.28);
+  transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tsw.on .tsw-tr {
+  background: var(--s600);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.tsw.on .tsw-tr i {
+  translate: 28px 0;
+}
+
+.tsw.hint .tsw-tr::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--s500);
+  border-radius: var(--rd-pill);
+  pointer-events: none;
+  animation: tsw-pulse 1.8s ease-out infinite;
+}
+
+@keyframes tsw-pulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.96);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.14);
+  }
+}
+
+@media (hover: hover) {
+  .pm .sat.tsw:hover .tsw-tr {
+    box-shadow: 0 0 0 4px rgba(171, 78, 247, 0.24);
+  }
+}
+
+.pm .sat.tsw:active .tsw-tr {
+  scale: 0.96;
+}
+
+.pm .sat.tsw:focus-visible {
+  outline: 2px solid var(--s500);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tsw.hint .tsw-tr::after {
+    animation: none;
+    opacity: 0.6;
+  }
+  .tsw-tr i {
+    transition: none;
+  }
+}
+
+/* Plataforma + pilares: três cards curtos acima das abas */
+.pillars {
+  display: grid;
+  gap: var(--sp-12);
+  margin: 0 0 var(--sp-40);
+  padding: 0;
+  list-style: none;
+}
+
+.pillars li {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-16);
+  padding: var(--sp-24);
+  border: 1px solid rgba(78, 0, 142, 0.09);
+  border-radius: var(--rd-24);
+  background: var(--n50);
+  box-shadow: 0 1px 2px rgba(22, 0, 40, 0.05), 0 4px 14px rgba(78, 0, 142, 0.07);
+}
+
+.pillars .ico {
+  display: grid;
+  place-items: center;
+  width: var(--sp-48);
+  height: var(--sp-48);
+  border-radius: var(--rd-12);
+  background: var(--s100);
+  color: var(--s600);
+  font-size: var(--fs-20);
+}
+
+.pillars b {
+  display: block;
+  font: 600 var(--fs-18) / 1.3 var(--head);
+  color: var(--n1050);
+}
+
+.pillars small {
+  display: block;
+  margin-top: var(--sp-4);
+  font-size: var(--fs-16);
+  line-height: 1.5;
+  color: var(--n800);
+}
+
+@media (min-width: 900px) {
+  .pillars {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-24);
+    margin-bottom: var(--sp-64);
+  }
+  .pillars li {
+    padding: var(--sp-32);
+  }
+}
+
+/* Abas da Plataforma com o mesmo rótulo das abas de Perfis (600 16px Poppins) */
+#plataforma .utabs-btn {
+  font-size: var(--fs-16);
+  line-height: 1.3;
+}
+
+/* Hero: astronauta 10% maior (a fonte de 1024 px ainda cobre a tela retina) */
+@media (min-width: 700px) {
+  .hero .astro {
+    width: 121%;
+    left: -5.5%;
+  }
+}
+
+/* Segurança: personagem 15% maior, sobe sobre o branco da seção */
+@media (min-width: 900px) {
+  #seguranca .split-ilu .ilu3d {
+    width: min(115%, 540px);
+    max-width: none;
+    margin-top: -64px;
+  }
+}
+
+/* App: com o modo escuro ligado, a seção inteira escurece (mesmo roxo da IA) */
+main > section#app {
+  transition: background-color 0.5s ease;
+}
+
+main > section#app .h2,
+main > section#app .lede,
+main > section#app .cel-f b,
+main > section#app .cel-f small,
+main > section#app .cel-f .ico,
+main > section#app .store,
+main > section#app .pm .sat,
+main > section#app .pm .sat small,
+main > section#app .pm .sat b {
+  transition-property: background-color, color, border-color, box-shadow;
+  transition-duration: 0.5s;
+}
+
+main > section#app.app-dk {
+  background: var(--s700);
+  color: var(--n50);
+}
+
+#app.app-dk .h2,
+#app.app-dk .cel-f b {
+  color: var(--n50);
+}
+
+#app.app-dk .lede,
+#app.app-dk .cel-f small {
+  color: var(--s200);
+}
+
+#app.app-dk .cel-f .ico {
+  background: rgba(255, 252, 255, 0.1);
+  color: var(--n50);
+  box-shadow: inset 0 0 0 1px rgba(255, 252, 255, 0.14);
+}
+
+/* Lojas: ficam brancas sobre o roxo */
+#app.app-dk .store {
+  background: var(--n50);
+  color: var(--n1050);
+  border-color: transparent;
+}
+
+#app.app-dk .store:hover {
+  background: var(--s100);
+}
+
+/* Cartões flutuantes em volta do celular */
+#app.app-dk .pm .sat {
+  background: #25093f;
+  border-color: rgba(212, 159, 255, 0.24);
+  color: var(--n50);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+}
+
+#app.app-dk .pm .sat small,
+#app.app-dk .tsw-tx small {
+  color: var(--s200);
+}
+
+#app.app-dk .tsw.on .tsw-tr {
+  background: var(--s300);
+  color: rgba(34, 0, 63, 0.55);
+}
+
+#app.app-dk .tsw-tr i {
+  color: var(--s600);
+}
+
+#app.app-dk .pm .sat.tsw:focus-visible {
+  outline-color: var(--s300);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main > section#app,
+  main > section#app * {
+    transition-duration: 0s !important;
+  }
+}
+
+/* Modo escuro do App: só o fundo da seção é roxo; as interfaces usam o cinza das telas do app */
+#app.app-dk .pm .sat {
+  background: #1f1f1f;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: var(--n50);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+#app.app-dk .pm .sat small,
+#app.app-dk .tsw-tx small {
+  color: #c6c6c6;
+}
+
+#app.app-dk .cel-f .ico {
+  background: #1f1f1f;
+  color: var(--n50);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+#app.app-dk .tsw.on .tsw-tr {
+  background: #0a0a0a;
+  color: rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+#app.app-dk .tsw-tr i {
+  background: var(--n50);
+  color: #1f1f1f;
+}
+
+/* Hero: astronauta ~15% da própria altura mais para cima; a mão continua sobre o cartão dos números */
+@media (min-width: 700px) {
+  .hero .astro {
+    top: calc(86% + 12px);
+  }
 }

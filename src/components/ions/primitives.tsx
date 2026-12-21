@@ -380,7 +380,9 @@ export function FaqAccordionItem({
         onClick={onToggle}
       >
         <span>{question}</span>
-        <Icon name="chevron-down" />
+        <span className="acc-ic" aria-hidden="true">
+          <Icon name="plus" />
+        </span>
       </InteractiveTrigger>
       <div className="acc-panel">
         <div>

@@ -355,8 +355,17 @@ export default function App() {
 
   // Sticky header shadow & mobile sticky CTA visibility (between Hero CTA exit and Final CTA entry)
   useEffect(() => {
+    // Voltar ao topo: aparece quando a pessoa começa a subir (depois da primeira dobra) ou chega ao rodapé
+    let lastY = window.scrollY;
+    let goingUp = false;
     const evaluateScroll = () => {
-      setHeaderStuck(window.scrollY > 8);
+      const y = window.scrollY;
+      setHeaderStuck(y > 8);
+      if (Math.abs(y - lastY) > 4) {
+        goingUp = y < lastY;
+        lastY = y;
+      }
+      const upAfterFold = goingUp && y > window.innerHeight * 1.5;
 
       const heroBtn = heroCtaRef.current;
       const finalBtn = finalCtaRef.current;
@@ -375,7 +384,9 @@ export default function App() {
       const footerEl = footerRef.current;
       if (footerEl) {
         const footerRect = footerEl.getBoundingClientRect();
-        setBackToTopVisible(footerRect.top <= window.innerHeight - 24);
+        setBackToTopVisible(upAfterFold || footerRect.top <= window.innerHeight - 24);
+      } else {
+        setBackToTopVisible(upAfterFold);
       }
     };
 
@@ -521,6 +532,8 @@ export default function App() {
       )}
 
       {/* Cabeçalho fixo */}
+      {/* Linha de progresso da leitura: CSS puro (scroll-driven), some onde não há suporte */}
+      <div className="sprog" aria-hidden="true" />
       <header ref={headerRef} className={`hdr${headerStuck ? " stuck" : ""}`} id="hdr">
         <div className="wrap">
           <LinkAction className="logo" href="#top" ariaLabel="iônica, início da página">
@@ -658,7 +671,7 @@ export default function App() {
             <div className="hero-copy">
               <Tag>Plataforma digital da FTD Educação</Tag>
               <Heading level={1}>
-                Livros digitais, aulas e acompanhamento da escola em um só ambiente
+                Livros digitais, aulas e acompanhamento da escola em <span className="hl">um só ambiente</span>
               </Heading>
               <p className="lede">
                 A iônica reúne o material FTD em versão digital, ferramentas para aulas e
@@ -688,7 +701,7 @@ export default function App() {
 
         {/* Números e faixa de logos de escolas em movimento */}
         {(stats.length > 0 || marqueeLogos.length > 0) && (
-        <section className="sec proof" id="numeros">
+        <section className="sec proof z-w" id="numeros">
           <div className="wrap">
             {stats.length > 0 && (
               <>
@@ -726,159 +739,35 @@ export default function App() {
         </section>
         )}
 
-        {/* Pilares: Para escolas que usam o material FTD e querem ir além do livro */}
-        <section className="sec tint">
+        {/* Plataforma + pilares: Para escolas que usam o material FTD e querem ir além do livro */}
+        <section className="sec z-w" id="plataforma">
           <div className="wrap">
-            <div className="shead">
+            <div className="shead c">
               <Heading level={2}>
-                Para escolas que usam o material FTD e querem ir além do livro
+                Para escolas que usam o material FTD e querem{" "}
+                <span className="hl">ir além do livro</span>
               </Heading>
             </div>
 
-            <div className="bento">
-              <div className="tile">
-                <div className="tx">
-                  <Heading level={3}>Conteúdo em um lugar só</Heading>
-                  <p className="muted">
-                    Livros digitais, aulas e atividades no mesmo ambiente, sem depender de várias
-                    plataformas.
-                  </p>
-                </div>
-                <div className="frag" aria-hidden="true">
-                  <div className="card-ui fr-lib">
-                    <div className="m-shelf">
-                      <b>Livros · Acessados recentemente</b>
-                      <small>
-                        Mais <SvIcon name="down" />
-                      </small>
-                    </div>
-                    <div className="fr-covers">
-                      {BOOKS.map(([k]) => (
-                        <img key={k} className="bk" src={IMG[k]} alt="" loading="lazy" />
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="tile or">
-                <div className="tx">
-                  <Heading level={3}>Aprendizagem visível</Heading>
-                  <p className="muted">
-                    Relatórios por turma e por estudante, com cores que mostram onde agir.
-                  </p>
-                </div>
-                <div className="frag" aria-hidden="true">
-                  <div className="card-ui fr-rel">
-                    <div className="m-tr m-th">
-                      <span>Componente curricular</span>
-                      <span>Acerto</span>
-                    </div>
-                    {(
-                      [
-                        ["Língua Portuguesa", 78],
-                        ["Matemática", 55],
-                        ["Ciências", 74],
-                      ] as const
-                    ).map(([compName, val]) => (
-                      <div key={compName} className="m-tr">
-                        <span>{compName}</span>
-                        <span>
-                          <b className={`pill ${lvl(val)}`}>{val}%</b>
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="tile pk">
-                <div className="tx">
-                  <Heading level={3}>Família por perto</Heading>
-                  <p className="muted">
-                    Avisos de atividades publicadas e corrigidas no celular.
-                  </p>
-                </div>
-                <div className="frag" aria-hidden="true">
-                  <div className="card-ui fr-not">
-                    <div className="ap-ni new">
-                      <span className="m-av o">RC</span>
-                      <span>
-                        Uma atividade acabou de ser corrigida em <b>Ciências da Natureza</b>.
-                        <small>Há 2 horas</small>
-                      </span>
-                    </div>
-                    <div className="ap-ni">
-                      <span className="m-av">MS</span>
-                      <span>
-                        Nova atividade publicada em <b>Língua Portuguesa</b>.
-                        <small>Há 6 horas</small>
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Perfis: Uma iônica para cada pessoa da escola */}
-        <section className="sec" id="perfis">
-          <div className="wrap">
-            <div className="shead">
-              <Heading level={2}>Uma iônica para cada pessoa da escola</Heading>
-              <p className="lede">
-                Gestão, professores, famílias e estudantes, cada um com o próprio perfil e o que
-                precisa ver.
-              </p>
-            </div>
-
-            <div>
-              <UnderlineTabs
-                idPrefix="pf"
-                ariaLabel="Perfis"
-                items={PROFILES.map((p) => p.tab)}
-                activeIndex={profileTab}
-                onSelect={setProfileTab}
-              />
-              <div
-                key={activeProfile.tab}
-                id="pf-p"
-                role="tabpanel"
-                aria-labelledby={`pf-t${profileTab}`}
-                className="pf sw"
-              >
-                <div className="pf-copy">
-                  <Tag>{activeProfile.tag}</Tag>
-                  <Heading level={3} scale="h2">
-                    {activeProfile.heading}
-                  </Heading>
-                  <p className="lede">{activeProfile.body}</p>
-                  <ul className="checks">
-                    {activeProfile.checks.map((item) => (
-                      <li key={item}>
-                        <Icon name="circle-check" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <ProfileScene index={profileTab} />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Plataforma: Veja a plataforma por dentro */}
-        <section className="sec tint" id="plataforma">
-          <div className="wrap">
-            <div className="shead">
-              <Heading level={2}>Veja a plataforma por dentro</Heading>
-              <p className="lede">
-                Experimente os recortes: eles respondem como a plataforma.
-              </p>
-            </div>
+            <ul className="pillars" aria-label="O que a escola ganha">
+              {(
+                [
+                  ["book", "Conteúdo em um lugar só", "Livros, aulas e atividades no mesmo ambiente."],
+                  ["chart-line", "Aprendizagem visível", "Relatórios por turma e por estudante."],
+                  ["family", "Família por perto", "Avisos de atividades no celular."],
+                ] as const
+              ).map(([ico, title, desc]) => (
+                <li key={title}>
+                  <span className="ico">
+                    <Icon name={ico} />
+                  </span>
+                  <span>
+                    <b>{title}</b>
+                    <small>{desc}</small>
+                  </span>
+                </li>
+              ))}
+            </ul>
 
             <div>
               <UnderlineTabs
@@ -925,10 +814,60 @@ export default function App() {
           </div>
         </section>
 
+        {/* Perfis: Uma iônica para cada pessoa da escola */}
+        <section className="sec sheet" id="perfis">
+          <div className="wrap">
+            <div className="shead c">
+              <Heading level={2}>
+                Uma iônica para cada <span className="hl">pessoa da escola</span>
+              </Heading>
+              <p className="lede">
+                Gestão, professores, famílias e estudantes, cada um com o próprio perfil e o que
+                precisa ver.
+              </p>
+            </div>
+
+            <div className="pgroup">
+              <UnderlineTabs
+                idPrefix="pf"
+                ariaLabel="Perfis"
+                items={PROFILES.map((p) => p.tab)}
+                activeIndex={profileTab}
+                onSelect={setProfileTab}
+              />
+              <div
+                key={activeProfile.tab}
+                id="pf-p"
+                role="tabpanel"
+                aria-labelledby={`pf-t${profileTab}`}
+                className="pf sw"
+              >
+                <div className="pf-copy">
+                  <Tag>{activeProfile.tag}</Tag>
+                  <Heading level={3} scale="h2">
+                    {activeProfile.heading}
+                  </Heading>
+                  <p className="lede">{activeProfile.body}</p>
+                  <ul className="checks">
+                    {activeProfile.checks.map((item) => (
+                      <li key={item}>
+                        <Icon name="circle-check" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <ProfileScene index={profileTab} />
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Inteligência iônica (3 recursos: Busca Inteligente, Questões Inteligentes, Plano de Aula com IA) */}
         <section className="sec dark onb" id="ia">
           <div className="wrap">
-            <div className="shead">
+            <div className="shead c">
               <Heading level={2}>
                 <span className="ai-t">
                   <SparkIcon className="grad" />
@@ -993,7 +932,7 @@ export default function App() {
 
         {/* Depoimentos */}
         {quotes.length > 0 && (
-          <section className="sec" id="depoimentos">
+          <section className="sec z-w" id="depoimentos">
             <div className="wrap">
               <QuotesBlock title="Quem usa conta" quotes={quotes} />
             </div>
@@ -1001,10 +940,12 @@ export default function App() {
         )}
 
         {/* Como levar a iônica para a sua escola */}
-        <section className="sec tint">
+        <section className="sec z-w">
           <div className="wrap">
             <div className="shead">
-              <Heading level={2}>Como levar a iônica para a sua escola</Heading>
+              <Heading level={2}>
+                Como levar a iônica para a <span className="hl">sua escola</span>
+              </Heading>
             </div>
             <div ref={journeyRef} className={`journey${stepsLit === null ? "" : " scrolly"}${
                 stepsLit === JOURNEY_STEPS.length ? " launched" : ""
@@ -1033,7 +974,7 @@ export default function App() {
         </section>
 
         {/* A iônica no celular */}
-        <section className="sec lilac" id="app">
+        <section className="sec z-w" id="app">
           <div className="wrap cel">
             <div className="cel-copy">
               <Heading level={2}>A iônica no celular</Heading>
@@ -1061,10 +1002,12 @@ export default function App() {
         </section>
 
         {/* Integrações e parceiros */}
-        <section className="sec">
+        <section className="sec z-w">
           <div className="wrap integrations-grid">
             <div className="shead shead-flush">
-              <Heading level={2}>Integrações e parceiros</Heading>
+              <Heading level={2}>
+                Integrações e <span className="hl">parceiros</span>
+              </Heading>
               <p className="lede">A iônica se conecta a ferramentas que a escola já usa.</p>
             </div>
             <div ref={hubRef} className="hub">
@@ -1123,7 +1066,7 @@ export default function App() {
         </section>
 
         {/* Segurança e privacidade */}
-        <section className="sec" id="seguranca">
+        <section className="sec z-w" id="seguranca">
           <div className="wrap split-ilu">
             <div>
               <div className="shead">
@@ -1147,10 +1090,12 @@ export default function App() {
 
         {/* Perguntas frequentes (Accordion variante FAQ) */}
         {faqs.length > 0 && (
-        <section className="sec tint" id="faq">
+        <section className="sec sheet" id="faq">
           <div className="wrap faq">
             <div className="side">
-              <Heading level={2}>Perguntas frequentes</Heading>
+              <Heading level={2}>
+                Perguntas <span className="hl">frequentes</span>
+              </Heading>
               <p className="muted">Não achou sua dúvida?</p>
               <LinkAction
                 href="https://centraldeajuda.souionica.com.br/"
@@ -1183,6 +1128,14 @@ export default function App() {
           <div className="wrap">
             <div className="band onb">
               <div className="copy">
+                <img
+                  className="band-sym"
+                  src={`${import.meta.env.BASE_URL}assets/68622.svg`}
+                  alt=""
+                  width={52}
+                  height={48}
+                  loading="lazy"
+                />
                 <Heading level={2}>Veja a iônica funcionando na sua escola</Heading>
                 <p>Demonstração guiada com um consultor FTD.</p>
                 <div className="btns stack">
