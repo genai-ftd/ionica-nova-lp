@@ -24,3 +24,22 @@ export const IMG = {
   "app_atividades": `${import.meta.env.BASE_URL}images/app_atividades.webp`
 } as const;
 export type ImageKey = keyof typeof IMG;
+
+/** Versões mais leves para telas de até 699 px; o computador continua com as de cima. */
+const M = (name: string) => `${import.meta.env.BASE_URL}images/${name}_m.webp`;
+// Imagem vazia de 1 px: o foguete não aparece no celular, então lá também não é baixado
+const NONE = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+export const IMG_M: Partial<Record<ImageKey, string>> = {
+  foguete: NONE,
+  cena_estudante: M("cena_estudante"),
+  cena_gestor: M("cena_gestor"),
+  gestora_lupa: M("gestora_lupa"),
+  pf_e_bg: M("pf_e_bg"),
+  pf_e_cut: M("pf_e_cut"),
+  pf_f_bg: M("pf_f_bg"),
+  pf_f_cut: M("pf_f_cut"),
+  pf_g_bg: M("pf_g_bg"),
+  pf_g_cut: M("pf_g_cut"),
+  pf_p_bg: M("pf_p_bg"),
+  pf_p_cut: M("pf_p_cut"),
+};

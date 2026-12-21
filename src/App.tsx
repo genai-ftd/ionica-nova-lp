@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { IMG } from "@/data/images";
+import ResponsiveImg from "@/components/ResponsiveImg";
 import { DEFAULT_CMS, MAX_STATS, noticeInk, noticeIsLive, useCms } from "@/cms";
 import { QuotesBlock, StatItem } from "@/components/CmsBlocks";
 import {
@@ -13,7 +14,6 @@ import {
   LinkAction,
   SparkIcon,
   StoreBadges,
-  SuggestionChip,
   SvIcon,
   Tag,
   UnderlineTabs,
@@ -40,7 +40,8 @@ const NAV_LINKS = [
   ["Ajuda", "#faq"],
 ] as const;
 
-const LOGIN_OPTIONS = [
+// Menu Perfis do cabeçalho, na ordem das abas de PROFILES
+const PROFILE_MENU = [
   ["building", "Sou gestor(a)"],
   ["teacher", "Sou professor(a)"],
   ["family", "Sou da família"],
@@ -263,7 +264,7 @@ export default function App() {
   const [headerStuck, setHeaderStuck] = useState(false);
   const [mobileCtaVisible, setMobileCtaVisible] = useState(false);
   const [backToTopVisible, setBackToTopVisible] = useState(false);
-  const [loginMenuOpen, setLoginMenuOpen] = useState(false);
+  const [profMenuOpen, setProfMenuOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const [profileTab, setProfileTab] = useState(0);
@@ -274,8 +275,8 @@ export default function App() {
   const [modal, setModal] = useState<ModalState>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  const loginDdRef = useRef<HTMLDivElement>(null);
-  const loginBtnRef = useRef<HTMLButtonElement>(null);
+  const profDdRef = useRef<HTMLDivElement>(null);
+  const profBtnRef = useRef<HTMLButtonElement>(null);
   const closeDrawerBtnRef = useRef<HTMLButtonElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const heroCtaRef = useRef<HTMLButtonElement>(null);
@@ -289,6 +290,39 @@ export default function App() {
     });
     io.observe(el);
     return () => io.disconnect();
+  }, []);
+
+  // Como levar a iônica: os passos acendem um por vez com o scroll e o foguete sobe devagar.
+  // Sem JavaScript ou com movimento reduzido, tudo aparece aceso e parado.
+  const journeyRef = useRef<HTMLDivElement>(null);
+  const [stepsLit, setStepsLit] = useState<number | null>(null);
+  useEffect(() => {
+    const el = journeyRef.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      const box = el.getBoundingClientRect();
+      const offset = (box.top + box.height / 2 - vh / 2) / vh;
+      el.style.setProperty("--jp", Math.max(-1, Math.min(1, offset)).toFixed(3));
+      let lit = 0;
+      el.querySelectorAll<HTMLElement>(".step").forEach((step, i) => {
+        if (step.getBoundingClientRect().top < vh * (0.8 - 0.12 * i)) lit = i + 1;
+      });
+      setStepsLit(lit);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   const finalCtaRef = useRef<HTMLButtonElement>(null);
@@ -362,18 +396,18 @@ export default function App() {
     };
   }, []);
 
-  // Close login dropdown on outside click or Escape
+  // Menu Perfis: fecha ao clicar fora ou com Escape
   useEffect(() => {
-    if (!loginMenuOpen) return;
+    if (!profMenuOpen) return;
     const onDocClick = (e: MouseEvent) => {
-      if (loginDdRef.current && !loginDdRef.current.contains(e.target as Node)) {
-        setLoginMenuOpen(false);
+      if (profDdRef.current && !profDdRef.current.contains(e.target as Node)) {
+        setProfMenuOpen(false);
       }
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setLoginMenuOpen(false);
-        loginBtnRef.current?.focus();
+        setProfMenuOpen(false);
+        profBtnRef.current?.focus();
       }
     };
     document.addEventListener("click", onDocClick);
@@ -382,7 +416,7 @@ export default function App() {
       document.removeEventListener("click", onDocClick);
       document.removeEventListener("keydown", onKey);
     };
-  }, [loginMenuOpen]);
+  }, [profMenuOpen]);
 
   // Full-screen mobile drawer lock & Escape
   useEffect(() => {
@@ -494,37 +528,49 @@ export default function App() {
           </LinkAction>
 
           <nav className="nav" aria-label="Seções da página">
-            {navLinks.map(([label, href]) => (
-              <LinkAction key={href} href={href} className="nav-link">
-                {label}
-              </LinkAction>
-            ))}
+            {navLinks.map(([label, href]) =>
+              href === "#perfis" ? (
+                <div
+                  key={href}
+                  ref={profDdRef}
+                  className={`dd prof${profMenuOpen ? " open" : ""}`}
+                >
+                  <InteractiveTrigger
+                    buttonRef={profBtnRef}
+                    className="nav-link dd-trigger"
+                    ariaExpanded={profMenuOpen}
+                    onClick={() => setProfMenuOpen((o) => !o)}
+                  >
+                    {label} <Icon name="chevron-down" />
+                  </InteractiveTrigger>
+                  <div className="menu">
+                    {PROFILE_MENU.map(([iconName, menuLabel], i) => (
+                      <LinkAction
+                        key={menuLabel}
+                        href="#perfis"
+                        className="menu-item"
+                        onClick={() => {
+                          setProfileTab(i);
+                          setProfMenuOpen(false);
+                        }}
+                      >
+                        <Icon name={iconName} />
+                        <span>{menuLabel}</span>
+                      </LinkAction>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <LinkAction key={href} href={href} className="nav-link">
+                  {label}
+                </LinkAction>
+              ),
+            )}
           </nav>
 
-          <div ref={loginDdRef} className={`dd login${loginMenuOpen ? " open" : ""}`}>
-            <InteractiveTrigger
-              buttonRef={loginBtnRef}
-              className="login-trigger"
-              ariaExpanded={loginMenuOpen}
-              onClick={() => setLoginMenuOpen((o) => !o)}
-            >
-              Entrar <Icon name="chevron-down" />
-            </InteractiveTrigger>
-            <div className="menu">
-              {LOGIN_OPTIONS.map(([iconName, label]) => (
-                <LinkAction
-                  key={label}
-                  href={LOGIN_URL}
-                  external
-                  className="menu-item"
-                  onClick={() => setLoginMenuOpen(false)}
-                >
-                  <Icon name={iconName} />
-                  <span>{label}</span>
-                </LinkAction>
-              ))}
-            </div>
-          </div>
+          <LinkAction href={LOGIN_URL} external className="btn out login">
+            Entrar
+          </LinkAction>
 
           <Button
             variant="primary"
@@ -633,22 +679,6 @@ export default function App() {
                 >
                   Agende uma demonstração
                 </Button>
-              </div>
-              <div className="sou">
-                <span>Sou…</span>
-                {(["Gestor(a)", "Professor(a)", "Família", "Estudante"] as const).map(
-                  (label, i) => (
-                    <SuggestionChip
-                      key={label}
-                      href="#perfis"
-                      onClick={() => {
-                        setProfileTab(i);
-                      }}
-                    >
-                      {label}
-                    </SuggestionChip>
-                  ),
-                )}
               </div>
             </div>
 
@@ -945,7 +975,7 @@ export default function App() {
                   </InteractiveTrigger>
                 ))}
               </div>
-              <img className="ia-art" src={IMG.cena_estudante} alt="" loading="lazy" />
+              <ResponsiveImg k="cena_estudante" className="ia-art" />
               </div>
 
               <div
@@ -976,11 +1006,16 @@ export default function App() {
             <div className="shead">
               <Heading level={2}>Como levar a iônica para a sua escola</Heading>
             </div>
-            <div className="journey">
-              <img className="rocket" src={IMG.foguete} alt="" loading="lazy" aria-hidden="true" />
+            <div ref={journeyRef} className={`journey${stepsLit === null ? "" : " scrolly"}${
+                stepsLit === JOURNEY_STEPS.length ? " launched" : ""
+              }`}>
+              <ResponsiveImg k="foguete" className="rocket" />
               <ol className="steps">
-                {JOURNEY_STEPS.map(([stepTitle, stepDesc]) => (
-                  <li key={stepTitle} className="step">
+                {JOURNEY_STEPS.map(([stepTitle, stepDesc], i) => (
+                  <li
+                    key={stepTitle}
+                    className={`step${stepsLit !== null && i < stepsLit ? " on" : ""}`}
+                  >
                     <div>
                       <Heading level={3}>{stepTitle}</Heading>
                       <p className="muted">{stepDesc}</p>
@@ -1106,7 +1141,7 @@ export default function App() {
                 ))}
               </ul>
             </div>
-            <img className="ilu3d" src={IMG.gestora_lupa} alt="" loading="lazy" />
+            <ResponsiveImg k="gestora_lupa" className="ilu3d" />
           </div>
         </section>
 
@@ -1171,7 +1206,7 @@ export default function App() {
                   </Button>
                 </div>
               </div>
-              <img className="c3d" src={IMG.cena_gestor} alt="" loading="lazy" />
+              <ResponsiveImg k="cena_gestor" className="c3d" />
             </div>
           </div>
         </section>

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore }
 import { IMG, ImageKey } from "@/data/images";
 import { Icon, InteractiveTrigger, IonicaLogo, SparkIcon, SvIcon } from "@/components/ions/primitives";
 import AppHomeScreen, { AppTheme } from "@/components/AppHomeScreen";
+import ResponsiveImg from "@/components/ResponsiveImg";
 
 const PER = ["15 dias", "30 dias", "90 dias", "Tudo"] as const;
 const RELC = ["Língua Portuguesa", "Matemática", "Ciências", "História"] as const;
@@ -450,26 +451,26 @@ export function HeroIndicatorsStage({ schools = "+10 mil" }: { schools?: string 
 const PROFILE_PHOTO_CFG = [
   {
     k: "g",
-    bg: IMG.pf_g_bg,
-    cut: IMG.pf_g_cut,
+    bg: "pf_g_bg",
+    cut: "pf_g_cut",
     c: ["L M", "tk g-tk mob mL", "R B mob-top tk"],
   },
   {
     k: "p",
-    bg: IMG.pf_p_bg,
-    cut: IMG.pf_p_cut,
+    bg: "pf_p_bg",
+    cut: "pf_p_cut",
     c: ["tk p-tk1", "L B mob mL", "tk p-tk2 mob-top"],
   },
   {
     k: "f",
-    bg: IMG.pf_f_bg,
-    cut: IMG.pf_f_cut,
+    bg: "pf_f_bg",
+    cut: "pf_f_cut",
     c: ["R T-fam tk", "R B mob mL", "L M mob-fam tk-mob"],
   },
   {
     k: "e",
-    bg: IMG.pf_e_bg,
-    cut: IMG.pf_e_cut,
+    bg: "pf_e_bg",
+    cut: "pf_e_cut",
     c: ["tk e-tk mob-top-left", "R M2", "L B mob mL"],
   },
 ] as const;
@@ -551,10 +552,10 @@ export function ProfileScene({ index }: { index: number }) {
   return (
     <div className={`pf-art photo ph-${cfg.k}`}>
       <div className="ph">
-        <img className="bg" src={cfg.bg} alt="" loading="lazy" />
+        <ResponsiveImg k={cfg.bg} className="bg" />
       </div>
       <div className="ph cut" aria-hidden="true">
-        <img className="ct" src={cfg.cut} alt="" loading="lazy" />
+        <ResponsiveImg k={cfg.cut} className="ct" />
       </div>
       {renderSatellites()}
     </div>
