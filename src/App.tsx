@@ -308,7 +308,7 @@ export default function App() {
       el.style.setProperty("--jp", Math.max(-1, Math.min(1, offset)).toFixed(3));
       let lit = 0;
       el.querySelectorAll<HTMLElement>(".step").forEach((step, i) => {
-        if (step.getBoundingClientRect().top < vh * (0.8 - 0.12 * i)) lit = i + 1;
+        if (step.getBoundingClientRect().top < vh * (0.88 - 0.1 * i)) lit = i + 1;
       });
       setStepsLit(lit);
     };

@@ -6979,3 +6979,35 @@ main > section.z-w:not(#app) + section.z-w:not(#app) {
 .hdr.stuck .wrap {
   transform: translateY(11px);
 }
+
+/* Cabeçalho flutuante na mesma cor do fundo do hero: na transição só a forma muda, sem recorte branco */
+.hdr.stuck::before {
+  background: var(--n100);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hdr.stuck::before {
+    background: color-mix(in oklab, var(--n100) 88%, transparent);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .hdr.stuck::before {
+    background: var(--n100);
+  }
+}
+
+/* Foguete mais perto do passo 3: ~10% mais baixo e ~5% mais à direita,
+   para decolar à vista quando o passo acende (antes já estava sob o cabeçalho) */
+@media (min-width: 900px) {
+  .rocket {
+    bottom: calc(100% + 24px);
+    right: -4%;
+  }
+}
+
+/* Modo escuro do App: ícones das tags flutuantes (Audiodescrição, Atlas) em branco */
+#app.app-dk .pm .sat .ic,
+#app.app-dk .pm .chip-sat .ic {
+  color: var(--n50);
+}
