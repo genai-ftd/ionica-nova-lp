@@ -278,6 +278,23 @@ export default function App() {
   const profDdRef = useRef<HTMLDivElement>(null);
   const profBtnRef = useRef<HTMLButtonElement>(null);
   const closeDrawerBtnRef = useRef<HTMLButtonElement>(null);
+  const burgerRef = useRef<HTMLButtonElement>(null);
+  // O menu abre como um círculo saindo do botão de menu e fecha voltando para ele
+  const [drawerOrigin, setDrawerOrigin] = useState("calc(100% - 40px) 36px|150vmax");
+  const drawerExitMs =
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 280;
+  const [drawerShown, drawerClosing] = useExitPresence(drawerOpen, drawerExitMs);
+  const openDrawer = () => {
+    const r = burgerRef.current?.getBoundingClientRect();
+    if (r) {
+      // raio até o canto da tela mais distante do botão: o círculo termina cobrindo tudo, sem sobra
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+      setDrawerOrigin(`${Math.round(x)}px ${Math.round(y)}px|${Math.ceil(radius)}px`);
+    }
+    setDrawerOpen(true);
+  };
   const headerRef = useRef<HTMLElement>(null);
   const heroCtaRef = useRef<HTMLButtonElement>(null);
   // A órbita dos parceiros só gira enquanto está na tela
@@ -442,6 +459,7 @@ export default function App() {
     return () => {
       document.documentElement.style.overflow = prevOverflow;
       document.removeEventListener("keydown", onKey);
+      burgerRef.current?.focus({ preventScroll: true });
     };
   }, [drawerOpen]);
 
@@ -605,9 +623,10 @@ export default function App() {
           </LinkAction>
 
           <InteractiveTrigger
+            buttonRef={burgerRef}
             className="burger"
             ariaLabel="Abrir menu"
-            onClick={() => setDrawerOpen(true)}
+            onClick={openDrawer}
           >
             <Icon name="bars" />
           </InteractiveTrigger>
@@ -615,8 +634,19 @@ export default function App() {
       </header>
 
       {/* Menu em tela cheia no mobile */}
-      {drawerOpen && (
-        <div className="drawer" role="dialog" aria-modal="true" aria-label="Menu">
+      {drawerShown && (
+        <div
+          className={`drawer${drawerClosing ? " out" : ""}`}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          style={
+            {
+              "--drw-o": drawerOrigin.split("|")[0],
+              "--drw-r": drawerOrigin.split("|")[1] ?? "150vmax",
+            } as React.CSSProperties
+          }
+        >
           <div className="top">
             <LinkAction
               className="logo"
@@ -765,7 +795,15 @@ export default function App() {
                   ["family", "Família por perto", "Avisos de atividades no celular."],
                 ] as const
               ).map(([ico, title, desc]) => (
-                <li key={title}>
+                <li
+                  key={title}
+                  onPointerMove={(e) => {
+                    // posição do cursor para a luz que segue o mouse no hover
+                    const r = e.currentTarget.getBoundingClientRect();
+                    e.currentTarget.style.setProperty("--mx", `${Math.round(e.clientX - r.left)}px`);
+                    e.currentTarget.style.setProperty("--my", `${Math.round(e.clientY - r.top)}px`);
+                  }}
+                >
                   <span className="ico">
                     <Icon name={ico} />
                   </span>

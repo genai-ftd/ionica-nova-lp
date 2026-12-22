@@ -7108,3 +7108,158 @@ main > section.z-w:not(#app) + section.z-w:not(#app) {
     background: color-mix(in oklab, var(--n50) 78%, transparent);
   }
 }
+
+/* Menu do celular: abre como um círculo saindo do botão de menu e fecha voltando para ele.
+   Os itens sobem 16 px um por vez (60 ms entre eles); tudo termina em menos de 1 s.
+   Com movimento reduzido, o menu aparece e some sem animação. */
+@media (prefers-reduced-motion: no-preference) {
+  .drawer {
+    animation: drw-in 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .drawer.out {
+    animation: drw-out 0.28s cubic-bezier(0.4, 0, 1, 1) forwards;
+    pointer-events: none;
+  }
+  @keyframes drw-in {
+    from { clip-path: circle(0 at var(--drw-o)); }
+    to { clip-path: circle(150vmax at var(--drw-o)); }
+  }
+  @keyframes drw-out {
+    from { clip-path: circle(150vmax at var(--drw-o)); }
+    to { clip-path: circle(0 at var(--drw-o)); }
+  }
+
+  /* Botão de fechar: o X gira para o lugar */
+  .drawer .top .burger .ic {
+    animation: drw-x 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.08s backwards;
+  }
+  @keyframes drw-x {
+    from { opacity: 0; transform: rotate(-90deg) scale(0.6); }
+  }
+
+  /* Logo, links e botões entram em sequência */
+  .drawer .top .logo,
+  .drawer nav > *,
+  .drawer .bot > * {
+    animation: drw-item 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  @keyframes drw-item {
+    from { opacity: 0; transform: translateY(16px); }
+  }
+  .drawer .top .logo { animation-delay: 0.08s; }
+  .drawer nav > :nth-child(1) { animation-delay: 0.14s; }
+  .drawer nav > :nth-child(2) { animation-delay: 0.2s; }
+  .drawer nav > :nth-child(3) { animation-delay: 0.26s; }
+  .drawer nav > :nth-child(4) { animation-delay: 0.32s; }
+  .drawer nav > :nth-child(5) { animation-delay: 0.38s; }
+  .drawer nav > :nth-child(n + 6) { animation-delay: 0.44s; }
+  .drawer .bot > :nth-child(1) { animation-delay: 0.36s; }
+  .drawer .bot > :nth-child(2) { animation-delay: 0.42s; }
+
+  /* Ao fechar, os itens somem juntos e rápido, antes do círculo se fechar */
+  .drawer.out .top .logo,
+  .drawer.out .top .burger .ic,
+  .drawer.out nav > *,
+  .drawer.out .bot > * {
+    animation: drw-item-out 0.16s ease-in forwards;
+  }
+  @keyframes drw-item-out {
+    to { opacity: 0; transform: translateY(-8px); }
+  }
+
+  /* O ícone do menu no cabeçalho gira ao ser tocado */
+  .burger .ic {
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .burger:active .ic {
+    transform: rotate(90deg) scale(0.9);
+  }
+}
+
+/* Círculo do menu: termina no canto mais distante (raio calculado) e cresce de forma contínua,
+   em vez de cobrir a tela nos primeiros quadros */
+@media (prefers-reduced-motion: no-preference) {
+  .drawer {
+    animation: drw-in2 0.62s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .drawer.out {
+    animation: drw-out2 0.28s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+  }
+  @keyframes drw-in2 {
+    from { clip-path: circle(0 at var(--drw-o)); }
+    to { clip-path: circle(var(--drw-r, 150vmax) at var(--drw-o)); }
+  }
+  @keyframes drw-out2 {
+    from { clip-path: circle(var(--drw-r, 150vmax) at var(--drw-o)); }
+    to { clip-path: circle(0 at var(--drw-o)); }
+  }
+  .drawer .top .logo { animation-delay: 0.2s; }
+  .drawer .top .burger .ic { animation-delay: 0.22s; }
+  .drawer nav > :nth-child(1) { animation-delay: 0.26s; }
+  .drawer nav > :nth-child(2) { animation-delay: 0.32s; }
+  .drawer nav > :nth-child(3) { animation-delay: 0.38s; }
+  .drawer nav > :nth-child(4) { animation-delay: 0.44s; }
+  .drawer nav > :nth-child(5) { animation-delay: 0.5s; }
+  .drawer nav > :nth-child(n + 6) { animation-delay: 0.56s; }
+  .drawer .bot > :nth-child(1) { animation-delay: 0.48s; }
+  .drawer .bot > :nth-child(2) { animation-delay: 0.54s; }
+  .drawer.out .top .logo,
+  .drawer.out .top .burger .ic,
+  .drawer.out nav > *,
+  .drawer.out .bot > * {
+    animation-delay: 0s;
+  }
+}
+
+/* Cards de valor (Plataforma): no hover o card sobe, uma luz lilás segue o cursor,
+   a borda ganha cor e o ícone vira um selo roxo que dá um leve giro. Só com mouse. */
+.pillars li {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.pillars li::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 0%),
+    color-mix(in oklab, var(--s200) 70%, transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pillars li:hover {
+    border-color: color-mix(in oklab, var(--s400) 45%, transparent);
+    box-shadow: 0 1px 2px rgba(22, 0, 40, 0.05), 0 18px 40px -16px rgba(78, 0, 142, 0.28);
+  }
+  .pillars li:hover::before {
+    opacity: 1;
+  }
+  .pillars li:hover .ico {
+    background: var(--s600);
+    color: var(--n50);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pillars li {
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease,
+        box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .pillars li::before {
+      transition: opacity 0.3s ease;
+    }
+    .pillars .ico {
+      transition: background-color 0.25s ease, color 0.25s ease,
+        transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+    .pillars li:hover {
+      transform: translateY(-4px);
+    }
+    .pillars li:hover .ico {
+      transform: rotate(-8deg) scale(1.08);
+    }
+  }
+}
