@@ -18,6 +18,7 @@ import {
   Tag,
   UnderlineTabs,
   useExitPresence,
+  useTabDirection,
 } from "@/components/ions/primitives";
 import {
   AppPhoneMockup,
@@ -269,6 +270,8 @@ export default function App() {
 
   const [profileTab, setProfileTab] = useState(0);
   const [platformTab, setPlatformTab] = useState(0);
+  const profileDir = useTabDirection(profileTab);
+  const platformDir = useTabDirection(platformTab);
   const [iaTab, setIaTab] = useState(0);
   const [openFaqs, setOpenFaqs] = useState<Record<string, boolean>>({});
 
@@ -282,7 +285,7 @@ export default function App() {
   // O menu abre como um círculo saindo do botão de menu e fecha voltando para ele
   const [drawerOrigin, setDrawerOrigin] = useState("calc(100% - 40px) 36px|150vmax");
   const drawerExitMs =
-    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 280;
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 250;
   const [drawerShown, drawerClosing] = useExitPresence(drawerOpen, drawerExitMs);
   const openDrawer = () => {
     const r = burgerRef.current?.getBoundingClientRect();
@@ -829,6 +832,7 @@ export default function App() {
                 role="tabpanel"
                 aria-labelledby={`plat-t${platformTab}`}
                 className="tabp sw"
+                data-dir={platformDir}
               >
                 <div>
                   <PlatformStage shotKey={activePlatform.shot} />
@@ -887,6 +891,7 @@ export default function App() {
                 role="tabpanel"
                 aria-labelledby={`pf-t${profileTab}`}
                 className="pf sw"
+                data-dir={profileDir}
               >
                 <div className="pf-copy">
                   <Tag>{activeProfile.tag}</Tag>

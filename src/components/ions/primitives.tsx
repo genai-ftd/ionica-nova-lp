@@ -6,7 +6,7 @@
  * Tab, Accordion variante FAQ, Dialog e controles de formulário) consumindo
  * exclusivamente os tokens CSS de `@make-kits/ds-ions-core-web/style.css`.
  */
-import React, { createElement, useEffect, useRef, useState } from "react";
+import React, { createElement, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SVG_SYMBOLS } from "@/data/svgSprites";
 
 const SVM: Record<string, string> = {
@@ -295,6 +295,30 @@ export function SuggestionChip({
   );
 }
 
+/**
+ * Desliza o indicador (::after) da aba anterior até a nova. Só mede e anima quando
+ * a aba muda, então não custa nada no carregamento nem precisa ouvir resize.
+ */
+function slideIndicator(from: HTMLElement, to: HTMLElement) {
+  if (!to.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  to.animate(
+    [
+      { translate: `${from.offsetLeft - to.offsetLeft}px 0`, width: `${from.offsetWidth}px` },
+      { translate: "0 0", width: `${to.offsetWidth}px` },
+    ],
+    { duration: 250, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::after" },
+  );
+}
+
+/** Direção da última troca de aba: 1 avança, -1 volta, 0 ainda não trocou. */
+export function useTabDirection(index: number) {
+  const last = useRef({ index, dir: 0 });
+  if (last.current.index !== index) {
+    last.current = { index, dir: index > last.current.index ? 1 : -1 };
+  }
+  return last.current.dir;
+}
+
 export function UnderlineTabs({
   idPrefix,
   ariaLabel,
@@ -310,6 +334,14 @@ export function UnderlineTabs({
 }) {
   const listRef = useRef<HTMLDivElement>(null);
   const btnRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const prevIndex = useRef(activeIndex);
+
+  useLayoutEffect(() => {
+    const from = btnRefs.current[prevIndex.current];
+    const to = btnRefs.current[activeIndex];
+    if (prevIndex.current !== activeIndex && from && to) slideIndicator(from, to);
+    prevIndex.current = activeIndex;
+  }, [activeIndex]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
     const keys = ["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp", "Home", "End"];

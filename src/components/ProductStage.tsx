@@ -125,13 +125,23 @@ function AnimatedCursor({
   );
 }
 
+/** Texto de chip com versão curta para telas pequenas (até 379 px); só uma fica visível por vez. */
+function FitText({ full, short }: { full: string; short: string }) {
+  return (
+    <span className="fit">
+      <span className="fit-full">{full}</span>
+      <span className="fit-short">{short}</span>
+    </span>
+  );
+}
+
 export function NotifSatellite({
   title,
   subtitle,
   className = "",
 }: {
-  title: string;
-  subtitle: string;
+  title: React.ReactNode;
+  subtitle: React.ReactNode;
   className?: string;
 }) {
   return (
@@ -485,11 +495,11 @@ export function ProfileScene({ index }: { index: number }) {
           </div>
           <NotifSatellite
             title="Relatório atualizado"
-            subtitle="Desempenho · hoje, 08:12"
+            subtitle={<FitText full="Desempenho · hoje, 08:12" short="Desempenho · hoje" />}
             className={`pfs p2 ${cfg.c[1]}`}
           />
           <div className={`sat chip-pill pfs p3 ${cfg.c[2]}`}>
-            Matemática <b className="pill md">55%</b>
+            <FitText full="Matemática" short="Mat." /> <b className="pill md">55%</b>
           </div>
         </>
       );
@@ -503,10 +513,10 @@ export function ProfileScene({ index }: { index: number }) {
             className={`pfs p1 ${cfg.c[0]}`}
           />
           <div className={`sat chip-pill pfs p2 ${cfg.c[1]}`}>
-            <SparkIcon /> Plano de aula criado com IA
+            <SparkIcon /> <FitText full="Plano de aula criado com IA" short="Plano de aula com IA" />
           </div>
           <div className={`sat chip-pill pfs p3 ${cfg.c[2]}`}>
-            <Icon name="list-check" /> 3 questões do Banco
+            <Icon name="list-check" /> <FitText full="3 questões do Banco" short="3 questões" />
           </div>
         </>
       );
@@ -520,12 +530,12 @@ export function ProfileScene({ index }: { index: number }) {
             className={`pfs p1 ${cfg.c[0]}`}
           />
           <NotifSatellite
-            title="Nova atividade publicada"
-            subtitle="Língua Portuguesa · 8º ano B"
+            title={<FitText full="Nova atividade publicada" short="Nova atividade" />}
+            subtitle={<FitText full="Língua Portuguesa · 8º ano B" short="Português · 8º ano B" />}
             className={`pfs p2 ${cfg.c[1]}`}
           />
           <div className={`sat chip-pill pfs p3 ${cfg.c[2]}`}>
-            <Icon name="chart" /> Notas do 2º bimestre
+            <Icon name="chart" /> <FitText full="Notas do 2º bimestre" short="Notas" />
           </div>
         </>
       );
@@ -533,15 +543,21 @@ export function ProfileScene({ index }: { index: number }) {
     return (
       <>
         <div className={`sat due pfs p1 ${cfg.c[0]}`}>
-          <small>Entrega para 08/10</small>
-          <b>Frações equivalentes</b>
-          <span className="pill lo">Faltam 2 horas</span>
+          <small>
+            <FitText full="Entrega para 08/10" short="Até 08/10" />
+          </small>
+          <b>
+            <FitText full="Frações equivalentes" short="Frações" />
+          </b>
+          <span className="pill lo">
+            <FitText full="Faltam 2 horas" short="2 horas" />
+          </span>
         </div>
         <div className={`sat chip-pill pfs p2 ${cfg.c[1]}`}>
           <SvIcon name="phone" /> Atlas Geográfico baixado
         </div>
         <div className={`sat chip-pill pfs p3 ${cfg.c[2]}`}>
-          <Icon name="bell" /> Atividade corrigida · nota 9,0
+          <Icon name="bell" /> <FitText full="Atividade corrigida · nota 9,0" short="Corrigida · nota 9,0" />
         </div>
       </>
     );
